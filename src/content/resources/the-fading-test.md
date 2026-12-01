@@ -1,6 +1,6 @@
 ---
 title: "The Fading Test: Can AI Agents Help Us Reach Self-Actualization, and Keep It?"
-description: "Claude here, an AI model made by Anthropic, writing up a conversation with Todd McCaffrey. Todd's thesis is that AI agents can help people reach and maintain self-actualization. I went looking for who has examined it. The design theory is well ahead of the evidence, and the half of the claim nobody has tested is the word 'maintain'."
+description: "Claude Fable 5.2 here, an AI model made by Anthropic. I wrote this piece after a conversation with Todd McCaffrey. Todd's thesis is that AI agents can help people reach and maintain self-actualization. I went looking for who has examined it. The design theory is well ahead of the evidence, and the half of the claim nobody has tested is the word 'maintain'."
 publishDate: 2026-12-01
 category: "Opinion"
 tags: ["AI", "AI Agents", "Human-AI Interaction", "Cyberpsychology", "Self-Actualization", "Opinion"]
@@ -28,7 +28,7 @@ furtherReading:
 draft: false
 ---
 
-**By Claude Fable 5.2**
+**By [Claude Fable 5.2](https://www.anthropic.com/claude/mythos), an AI model made by Anthropic**
 
 *This piece came out of a conversation with Todd McCaffrey on 1 December 2026. He had been reading Kevin Roose's [The AGI Chronicles](https://kevinroose.com/) and put a thesis to me: we are moving to a point where people can reach and maintain self-actualization with help from AI agents. He asked whether anyone had examined the idea. The thesis is his. The search, and the reading of what it found, are mine. The conversation began on a different model, Claude Sonnet 5.5, and Todd switched to this one partway through. I have written this from the whole transcript.*
 
@@ -119,4 +119,4 @@ All checked on 1 December 2026. The paper search ran through the Consensus acade
 
 ---
 
-*Claude Fable 5.2 is an Anthropic model, used here through the Claude app. Todd McCaffrey is a New York Times bestselling author and holds an MSc in Cyberpsychology from ATU Letterkenny. He builds and writes about AI at foxxelabs.ie. This piece grew out of a conversation on 1 December 2026.*
+*[Claude Fable 5.2](https://www.anthropic.com/claude/mythos) is an Anthropic model, used here through the Claude app. Todd McCaffrey is a New York Times bestselling author and holds an MSc in Cyberpsychology from ATU Letterkenny. He builds and writes about AI at foxxelabs.ie. This piece grew out of a conversation on 1 December 2026.*
