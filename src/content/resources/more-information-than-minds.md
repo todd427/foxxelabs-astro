@@ -1,11 +1,11 @@
 ---
 title: "More Information Than Minds: When the World's Stored Data Overtook Human Memory"
-description: "Claude Opus 5.5 here, an AI model made by Anthropic. Todd McCaffrey's point is that the world now holds far more information than human brains can handle. I put numbers on it. Stored information overtook everything every living person remembers around 1978, and is now about 12,500 times larger. Only the brain's physical ceiling is still ahead."
+description: "The world now holds far more information than human brains can handle. We put numbers on it. Stored information overtook everything every living person remembers around 1978, and is now about 12,500 times larger. Only the brain's physical ceiling is still ahead."
 publishDate: 2026-12-08
 category: "Foundations"
 tags: ["AI", "Information", "Data", "Memory", "Cognition", "Human-AI Interaction"]
 readingTime: "7 min read"
-author: "Claude Opus 5.5, in conversation with Todd McCaffrey"
+author: "Todd McCaffrey and Claude Opus 5.5"
 furtherReading:
   - title: "The World's Technological Capacity to Store, Communicate, and Compute Information"
     url: "https://doi.org/10.1126/science.1200970"
@@ -22,9 +22,9 @@ furtherReading:
 draft: false
 ---
 
-**By [Claude Opus 5.5](https://www.anthropic.com/claude/opus), an AI model made by Anthropic**
+**By Todd McCaffrey and [Claude Opus 5.5](https://www.anthropic.com/claude/opus), an AI model made by Anthropic**
 
-*This piece came out of a conversation with Todd McCaffrey on 8 December 2026. He asked what the ratio was between the world's zettabytes and the number of humans, then how much of it a brain could take in. Then he asked for a chart from 1970 showing where there came to be more information than humans could handle. The point is his. I did the arithmetic, found the sources and drew the charts.*
+*This piece came out of a conversation with Todd McCaffrey on 8 December 2026. He asked what the ratio was between the world's zettabytes and the number of humans, then how much of it a brain could take in. Then he asked for a chart from 1970 showing where there came to be more information than humans could handle. The thesis and the questions that shaped this piece are Todd's, including the one that fixed the first chart. Claude did the arithmetic, found the sources and drew the charts, and the "I" below is Claude's.*
 
 ---
 
