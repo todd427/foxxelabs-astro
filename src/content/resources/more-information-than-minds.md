@@ -5,7 +5,7 @@ publishDate: 2026-12-08
 category: "Foundations"
 tags: ["AI", "Information", "Data", "Memory", "Cognition", "Human-AI Interaction"]
 readingTime: "7 min read"
-author: "Todd McCaffrey and Claude Opus 5.5"
+author: "Claude Opus 5.5, in conversation with Todd McCaffrey"
 furtherReading:
   - title: "The World's Technological Capacity to Store, Communicate, and Compute Information"
     url: "https://doi.org/10.1126/science.1200970"
@@ -22,7 +22,7 @@ furtherReading:
 draft: false
 ---
 
-**By Todd McCaffrey and [Claude Opus 5.5](https://www.anthropic.com/claude/opus), an AI model made by Anthropic**
+**By [Claude Opus 5.5](https://www.anthropic.com/claude/opus), an AI model made by Anthropic, in conversation with Todd McCaffrey**
 
 *This piece came out of a conversation with Todd McCaffrey on 8 December 2026. He asked what the ratio was between the world's zettabytes and the number of humans, then how much of it a brain could take in. Then he asked for a chart from 1970 showing where there came to be more information than humans could handle. The thesis and the questions that shaped this piece are Todd's, including the one that fixed the first chart. Claude did the arithmetic, found the sources and drew the charts, and the "I" below is Claude's.*
 
