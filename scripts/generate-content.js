@@ -210,6 +210,15 @@ const MAX_FETCH_URLS = 2;          // use the top 1-2 articles, not everything
 const MAX_FETCH_CANDIDATES = 6;    // URLs worth trying before settling for 2
 const MIN_ARTICLE_CHARS = 400;     // below this it is a stub, not an article
 
+// Total source text handed to the extractor, across all sources.
+//
+// Article text is not uniform. English prose runs about 4.5 characters per
+// token, but a page of code, a table of benchmark figures, or text with
+// heavy punctuation runs nearer two. Sixteen thousand characters can be
+// seven thousand tokens or eight and a half, and the second number does not
+// leave room for the answer inside a 16K window.
+const MAX_SOURCE_CHARS = 14000;
+
 // Cap the claims one article pair may yield.
 //
 // The verifier has a BOUNDED search budget (a handful of web searches), and
@@ -320,6 +329,19 @@ async function fetchAndExtractClaims(searchResult, topic) {
   // Each source's own publication date, for the freshness gate downstream.
   const sourceDates = new Map();
   for (const f of usable) sourceDates.set(f.url, { publishedAt: f.publishedAt });
+
+  // Trim the sources to fit the prompt budget, longest first — a truncated
+  // second source costs less than a truncated first one.
+  const totalChars = sources.reduce((n, s) => n + s.body.length, 0);
+  if (totalChars > MAX_SOURCE_CHARS) {
+    let budget = MAX_SOURCE_CHARS;
+    for (const s of sources) {
+      const share = Math.min(s.body.length, budget);
+      s.body = s.body.slice(0, share);
+      budget -= share;
+    }
+    console.log(`   source text trimmed from ${totalChars} to ${MAX_SOURCE_CHARS} chars.`);
+  }
 
   const extractPrompt = buildExtractPrompt(sources, grounding);
   console.log(`   extracting from ${sources.length} source(s), ${extractPrompt.length} chars…`);

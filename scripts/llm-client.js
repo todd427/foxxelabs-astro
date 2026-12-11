@@ -45,6 +45,20 @@ export const REQUEST_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS || 300000);
 const MAX_RETRIES = 3;
 const MIN_DELAY_MS = 500;
 
+// The served model's context window. A request whose prompt plus its
+// requested output exceeds this is refused outright by vLLM.
+export const CONTEXT_LIMIT = Number(process.env.LLM_CONTEXT_LIMIT || 16384);
+
+// Room left for the generation prompt and the stop tokens, so the arithmetic
+// never lands exactly on the limit.
+const CONTEXT_MARGIN = 256;
+
+// Used only if the server cannot count the prompt for us. English prose runs
+// about 3.5 characters per token; 2.5 is the pessimistic end of the range
+// and the one that matters here, because the sources that blow the budget
+// are the dense ones — code, tables, text with heavy punctuation.
+const FALLBACK_CHARS_PER_TOKEN = 2.5;
+
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -55,6 +69,40 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export function makeClient() {
   const base = BASE_URL;
+
+  /**
+   * How many tokens this prompt will actually cost.
+   *
+   * The server can tell us exactly, and it should: vLLM refuses a request
+   * whose prompt plus requested output overruns the context window, and it
+   * says so only after the whole prompt has been uploaded. Counting first is
+   * cheaper than finding out.
+   *
+   * A character estimate is the fallback for a server that has no /tokenize.
+   * It is deliberately pessimistic — see FALLBACK_CHARS_PER_TOKEN.
+   */
+  async function promptTokens(messages) {
+    try {
+      const res = await fetch(`${base}/tokenize`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: MODEL, messages, add_generation_prompt: true }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const n = data?.count ?? (Array.isArray(data?.tokens) ? data.tokens.length : null);
+      return Number.isFinite(n) ? n : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function estimateTokens(messages) {
+    const chars = messages.reduce(
+      (n, m) => n + String(m?.content ?? '').length, 0);
+    return Math.ceil(chars / FALLBACK_CHARS_PER_TOKEN);
+  }
 
   return {
     /**
@@ -69,10 +117,27 @@ export function makeClient() {
      * @returns {Promise<{text: string, stopReason: string|null, usage: object|null}>}
      */
     async complete({ messages, maxTokens = MAX_TOKENS, temperature = 0.2, jsonMode = false }) {
+      // Fit the answer to the room the prompt leaves.
+      //
+      // The extraction prompt is two full articles plus instructions, and
+      // article text is not uniform: a page of code or a dense table can
+      // tokenise at barely two characters per token, so a prompt that looks
+      // like 18K characters can be 8K tokens. Ask for 8192 output tokens on
+      // top of that and the server refuses the whole request with a 400 —
+      // after the prompt has already been uploaded.
+      //
+      // So the prompt is counted first and the output budget is what is
+      // left over. An explicit maxTokens that does not fit is clamped too:
+      // a request that cannot be answered in full is worth less than one
+      // that comes back with a truncation the caller can see.
+      const used = (await promptTokens(messages)) ?? estimateTokens(messages);
+      const room = CONTEXT_LIMIT - used - CONTEXT_MARGIN;
+      const budget = Math.max(256, Math.min(maxTokens, room));
+
       const body = {
         model: MODEL,
         messages,
-        max_tokens: maxTokens,
+        max_tokens: budget,
         temperature,
       };
 
