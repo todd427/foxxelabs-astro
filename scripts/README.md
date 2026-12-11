@@ -123,14 +123,29 @@ the tailnet.
 
 ```bash
 # /home/Projects/foxxelabs-astro/scripts/run-daily.sh
-0 7 * * * CRON_TZ=UTC /home/Projects/foxxelabs-astro/scripts/run-daily.sh
+0 7,8 * * * /home/Projects/foxxelabs-astro/scripts/run-daily.sh
 ```
 
-`CRON_TZ=UTC` matters: lily is on `Europe/Dublin`, which is +0 in winter
-and +1 in summer. Without it the job would drift by an hour twice a year.
+**Why two slots.** The job runs at 07:00 **UTC**, and Ubuntu's cron has no
+per-user timezone — `crontab(5)` says so outright: *"It currently does not
+support per-user timezones. All the tasks … will be run based on the
+configured timezone."* The schedule is therefore written in local time and
+the UTC check lives in the script, which runs at both local 07:00 and 08:00
+and proceeds only when `date -u +%H` is 07.
+
+lily is on `Europe/Dublin`: +0 in winter, +1 in summer. The two slots cover
+07:00 UTC in both seasons — local 07:00 in winter, local 08:00 in summer —
+and the other firing exits immediately. (`CRON_TZ=UTC` in the crontab would
+be tidier, and it is silently ignored here, so it is not used.)
 
 The script does the whole pipeline: preflight, generate, spotlight, commit,
 push — and writes to `~/.local/state/foxxelabs/daily.log`.
+
+To run it by hand, outside the UTC window:
+
+```bash
+FORCE_RUN=1 /home/Projects/foxxelabs-astro/scripts/run-daily.sh
+```
 
 ## Troubleshooting
 

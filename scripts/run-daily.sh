@@ -16,10 +16,13 @@
 # whatever generate-content had already written — seven days of news lost that
 # way. The articles are the point; the spotlight is a garnish.
 #
-# Cron (07:00 UTC, on lily's Europe/Dublin clock — CRON_TZ pins it to UTC so
-# it does not drift by an hour when Irish summer time ends):
+# Cron (07:00 UTC). Ubuntu's cron has no per-user timezone — crontab(5) says
+# so outright — so the schedule itself is written in local time and the UTC
+# check happens here. lily is Europe/Dublin: +0 in winter, +1 in summer, so
+# the two local slots below cover 07:00 UTC in both seasons and the check
+# below makes sure only the right one proceeds:
 #
-#   0 7 * * * CRON_TZ=UTC /home/Projects/foxxelabs-astro/scripts/run-daily.sh
+#   0 7,8 * * * /home/Projects/foxxelabs-astro/scripts/run-daily.sh
 #
 set -uo pipefail
 
@@ -38,6 +41,21 @@ export LLM_MODEL="${LLM_MODEL:-gleas}"
 export SEARXNG_URL="${SEARXNG_URL:-http://100.64.0.1:8899}"
 
 mkdir -p "$LOG_DIR"
+
+# ── Which hour is it, in UTC? ────────────────────────────────────────────────
+# The schedule fires twice a day in local time; only the firing that lands on
+# 07:00 UTC proceeds. Without this the job would run at 07:00 UTC in winter
+# and 06:00 UTC in summer — same wall-clock, different hour, twice a year.
+RUN_AT_UTC_HOUR="${RUN_AT_UTC_HOUR:-07}"
+if [ "${FORCE_RUN:-0}" != "1" ]; then
+  UTC_HOUR=$(date -u +%H)
+  if [ "$UTC_HOUR" != "$RUN_AT_UTC_HOUR" ]; then
+    mkdir -p "$LOG_DIR"
+    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') — UTC hour is $UTC_HOUR, expected $RUN_AT_UTC_HOUR — skipping." \
+      >> "$LOG_FILE"
+    exit 0
+  fi
+fi
 
 # ── One job at a time ────────────────────────────────────────────────────────
 # A slow model plus a 12-topic run can exceed the hour, and a second run
