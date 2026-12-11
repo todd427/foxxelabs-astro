@@ -1,67 +1,67 @@
 {
-  "updatedAt": "2026-11-19T16:26:29.137Z",
+  "updatedAt": "2026-12-11T16:22:36.717Z",
   "pick": {
-    "id": "NousResearch/Arete-27B",
-    "url": "https://hf.co/NousResearch/Arete-27B",
-    "author": "NousResearch",
-    "name": "Arete-27B",
-    "likes": 765,
-    "downloads": 13499,
-    "createdAt": "2026-11-06T19:31:28.000Z",
-    "ageDays": 13,
-    "blurb": "Arete is a supervised fine-tune of Qwen3.8-27B trained on Nous Research's value-aligned dataset, shipping in safetensors with higher engagement than the current pick. If you're building on the same base model, this is worth comparing against DSpine—you get task-specific behavior tuning instead of just inference acceleration.",
-    "surfacedAt": "2026-11-13"
+    "id": "RadixArk/Qwen4-35B-A3B-Dflash2",
+    "url": "https://hf.co/RadixArk/Qwen4-35B-A3B-Dflash2",
+    "author": "RadixArk",
+    "name": "Qwen4-35B-A3B-Dflash2",
+    "likes": 295,
+    "downloads": 164343,
+    "createdAt": "2026-12-03T20:50:55.000Z",
+    "ageDays": 8,
+    "blurb": "Qwen4-35B-A3B-Dflash2 uses speculative decoding and dflash2 for faster inference. It's a lightweight adapter on Qwen4-35B with safetensors.",
+    "surfacedAt": "2026-12-11"
   },
   "also": [
     {
-      "id": "maxwell-model/Maxwell-V1-Flash",
-      "url": "https://hf.co/maxwell-model/Maxwell-V1-Flash",
-      "author": "maxwell-model",
-      "name": "Maxwell-V1-Flash",
-      "likes": 263,
-      "downloads": 1703,
-      "createdAt": "2026-10-13T07:53:39.000Z",
-      "ageDays": 37
+      "id": "Nanbeige/Nanbeige4.3-3B",
+      "url": "https://hf.co/Nanbeige/Nanbeige4.3-3B",
+      "author": "Nanbeige",
+      "name": "Nanbeige4.3-3B",
+      "likes": 691,
+      "downloads": 5992,
+      "createdAt": "2026-12-08T01:40:01.000Z",
+      "ageDays": 4
     },
     {
-      "id": "nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft",
-      "url": "https://hf.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft",
-      "author": "nvidia",
-      "name": "Qwen3.5-4B-Qwen3.8-27B-Draft",
-      "likes": 109,
-      "downloads": 757,
-      "createdAt": "2026-11-11T20:23:07.000Z",
-      "ageDays": 8
+      "id": "Amazon-FMR/Ergo",
+      "url": "https://hf.co/Amazon-FMR/Ergo",
+      "author": "Amazon-FMR",
+      "name": "Ergo",
+      "likes": 3014,
+      "downloads": 43114,
+      "createdAt": "2026-11-23T19:59:25.000Z",
+      "ageDays": 18
     },
     {
-      "id": "LiquidAI/LFM3-1.7B",
-      "url": "https://hf.co/LiquidAI/LFM3-1.7B",
-      "author": "LiquidAI",
-      "name": "LFM3-1.7B",
-      "likes": 1984,
-      "downloads": 119783,
-      "createdAt": "2026-10-23T21:35:42.000Z",
-      "ageDays": 27
-    },
-    {
-      "id": "microsoft/Aion-1.0-Instruct-2.3B",
-      "url": "https://hf.co/microsoft/Aion-1.0-Instruct-2.3B",
-      "author": "microsoft",
-      "name": "Aion-1.0-Instruct-2.3B",
-      "likes": 62,
-      "downloads": 788,
-      "createdAt": "2026-11-18T17:05:50.000Z",
-      "ageDays": 1
-    },
-    {
-      "id": "StarpowerTechnology/WVY-Blender-5m",
-      "url": "https://hf.co/StarpowerTechnology/WVY-Blender-5m",
-      "author": "StarpowerTechnology",
-      "name": "WVY-Blender-5m",
-      "likes": 76,
-      "downloads": 1173,
-      "createdAt": "2026-11-12T05:26:09.000Z",
+      "id": "black-forest-labs/flung-8b",
+      "url": "https://hf.co/black-forest-labs/flung-8b",
+      "author": "black-forest-labs",
+      "name": "flung-8b",
+      "likes": 558,
+      "downloads": 4878,
+      "createdAt": "2026-12-04T09:17:50.000Z",
       "ageDays": 7
+    },
+    {
+      "id": "openbmb/MiniCPM5-15B-A2.5B",
+      "url": "https://hf.co/openbmb/MiniCPM5-15B-A2.5B",
+      "author": "openbmb",
+      "name": "MiniCPM5-15B-A2.5B",
+      "likes": 1238,
+      "downloads": 35308,
+      "createdAt": "2026-11-18T12:49:58.000Z",
+      "ageDays": 23
+    },
+    {
+      "id": "abhisheke203/cadence-9b",
+      "url": "https://hf.co/abhisheke203/cadence-9b",
+      "author": "abhisheke203",
+      "name": "cadence-9b",
+      "likes": 271,
+      "downloads": 1924,
+      "createdAt": "2026-12-06T09:46:38.000Z",
+      "ageDays": 5
     }
   ]
 }
