@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Brief History of Intelligence — Max Bennett's five breakthroughs</title>
+<meta name="description" content="A short reading overview of Max Bennett's A Brief History of Intelligence: five evolutionary breakthroughs, what AI has reinvented, and what it has skipped. The ideas are his; read the book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #1a1a2e;
+    --surface: #16213e;
+    --card: #1d2747;
+    --border: rgba(45, 212, 191, 0.15);
+    --cyan: #2dd4bf;
+    --cyan-bright: #5eead4;
+    --amber: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --nav-height: 48px;
+    --footer-height: 52px;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { color: var(--cyan-bright); text-decoration: underline; }
+
+  .layout { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+  /* ——— TOP NAV ——— */
+  .topnav {
+    height: var(--nav-height);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .topnav-left { display: flex; align-items: center; gap: 12px; }
+  .topnav-title { font-weight: 700; font-size: 0.95rem; color: var(--cyan); }
+  .topnav-sep { color: var(--dim); font-weight: 300; }
+  .topnav-sub { font-size: 0.85rem; color: var(--dim); }
+  .topnav-right { display: flex; align-items: center; gap: 16px; font-size: 0.82rem; color: var(--dim); }
+  .topnav-right a { color: var(--dim); }
+  .topnav-right a:hover { color: var(--text); text-decoration: none; }
+  .slide-counter { font-variant-numeric: tabular-nums; }
+
+  /* ——— DOT NAV ——— */
+  .dotnav { display: flex; justify-content: center; gap: 10px; padding: 10px 0 6px; flex-shrink: 0; }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--dim); cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    border: none; padding: 0;
+  }
+  .dot:hover { background: var(--cyan); transform: scale(1.15); }
+  .dot.active { background: var(--cyan-bright); transform: scale(1.15); }
+
+  /* ——— STAGE ——— */
+  .stage { flex: 1; min-height: 0; display: flex; align-items: stretch; justify-content: center; padding: 12px 24px; }
+  .slide {
+    display: none;
+    width: 100%; max-width: 1180px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    padding: clamp(20px, 4vw, 56px);
+    overflow-y: auto;
+  }
+  .slide.active { display: flex; flex-direction: column; }
+
+  .kicker { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); font-weight: 700; margin-bottom: 10px; }
+  h1 { font-size: clamp(1.9rem, 4.6vw, 3.4rem); line-height: 1.12; font-weight: 800; }
+  h2 { font-size: clamp(1.4rem, 3vw, 2.2rem); line-height: 1.2; font-weight: 800; margin-bottom: 20px; }
+  .lede { font-size: clamp(1rem, 1.7vw, 1.3rem); color: var(--muted); line-height: 1.55; margin-top: 16px; max-width: 46em; }
+  ul.pts { list-style: none; display: grid; gap: 14px; margin-top: 4px; }
+  ul.pts li { position: relative; padding-left: 22px; font-size: clamp(.98rem, 1.6vw, 1.25rem); line-height: 1.5; }
+  ul.pts li::before { content: ''; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+  .note { margin-top: auto; padding-top: 18px; font-size: .9rem; color: var(--dim); line-height: 1.5; }
+  .tag { color: var(--amber); font-weight: 600; }
+
+  /* title slide */
+  .title-slide { justify-content: center; }
+  .title-slide .byline { margin-top: 18px; font-size: clamp(1.05rem, 2vw, 1.5rem); color: var(--muted); max-width: 40em; line-height: 1.45; }
+  .title-slide .meta { margin-top: 28px; font-size: .92rem; color: var(--dim); line-height: 1.7; }
+  .title-slide .badge { display: inline-block; margin-top: 26px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; font-size: .85rem; color: var(--cyan); }
+
+  /* timeline */
+  .timeline-wrap { margin: 10px 0 8px; }
+  .timeline-wrap svg { width: 100%; height: auto; display: block; }
+  .tl-line { stroke: var(--dim); stroke-width: 2; }
+  .tl-node { fill: var(--card); stroke: var(--cyan); stroke-width: 3; }
+  .tl-num { fill: var(--cyan); font: 800 20px 'Inter', sans-serif; text-anchor: middle; }
+  .tl-name { fill: var(--text); font: 700 20px 'Inter', sans-serif; text-anchor: middle; }
+  .tl-date { fill: var(--amber); font: 600 15px 'Inter', sans-serif; text-anchor: middle; }
+  .tl-clade { fill: var(--muted); font: 400 14px 'Inter', sans-serif; text-anchor: middle; }
+
+  /* breakthrough slides */
+  .bt { flex-direction: row; gap: clamp(20px, 4vw, 56px); align-items: stretch; }
+  .bt.active { flex-direction: row; }
+  .bt-head { flex: 0 0 clamp(190px, 26%, 300px); border-right: 1px solid var(--border); padding-right: clamp(16px, 3vw, 40px); display: flex; flex-direction: column; justify-content: center; }
+  .bt-num { font-size: clamp(4rem, 10vw, 7.5rem); line-height: 1; font-weight: 800; color: var(--cyan); opacity: .9; }
+  .bt-name { font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 800; margin-top: 6px; }
+  .bt-when { margin-top: 12px; color: var(--amber); font-weight: 600; font-size: 1rem; line-height: 1.4; }
+  .bt-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  /* table */
+  table.mirror { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: clamp(.82rem, 1.35vw, 1.05rem); }
+  table.mirror th { text-align: left; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  table.mirror td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,.06); line-height: 1.4; vertical-align: top; }
+  table.mirror td:first-child { font-weight: 700; white-space: nowrap; }
+  .st { font-weight: 700; }
+  .st.solved { color: var(--cyan-bright); }
+  .st.partial { color: var(--amber); }
+  .st.weak { color: #fb7185; }
+  .st.strong { color: #a5b4fc; }
+  .pull { margin-top: 20px; padding: 14px 18px; border-left: 3px solid var(--cyan); background: rgba(45,212,191,.06); font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.5; }
+
+  /* layer stack */
+  .split { display: flex; gap: clamp(20px, 4vw, 48px); align-items: center; flex: 1; }
+  .split .txt { flex: 1.5; }
+  .split .viz { flex: 1; min-width: 200px; }
+  .layers { display: grid; gap: 8px; }
+  .layer { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; border: 1px dashed rgba(148,163,184,.35); color: var(--dim); font-weight: 600; }
+  .layer b { font-size: 1.1rem; }
+  .layer.lit { border: 1px solid var(--cyan); background: rgba(45,212,191,.14); color: var(--cyan-bright); box-shadow: 0 0 22px rgba(45,212,191,.25); }
+  .layer-cap { margin-top: 10px; text-align: center; font-size: .88rem; color: var(--amber); font-weight: 600; }
+
+  /* principles */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .pcard { background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 20px; }
+  .pcard h3 { font-size: 1.05rem; color: var(--cyan-bright); margin-bottom: 8px; }
+  .pcard p { font-size: .95rem; line-height: 1.5; color: var(--text); }
+
+  /* closing */
+  .ask { margin-top: 22px; padding: 18px 20px; border: 1px solid var(--amber); border-radius: 10px; font-size: clamp(1.05rem, 1.9vw, 1.4rem); line-height: 1.45; font-weight: 600; color: var(--text); }
+  .credit { margin-top: 22px; display: grid; gap: 8px; font-size: 1rem; line-height: 1.55; color: var(--muted); }
+  .credit strong { color: var(--text); }
+
+  /* ——— BOTTOM NAV ——— */
+  .bottomnav {
+    height: var(--footer-height);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 18px; border-radius: 8px; border: none;
+    font-family: inherit; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: background 0.15s, opacity 0.15s; user-select: none;
+  }
+  .nav-btn.prev { background: transparent; color: var(--dim); border: 1px solid var(--border); }
+  .nav-btn.prev:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+  .nav-btn.prev:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.prev:disabled:hover { color: var(--dim); border-color: var(--border); }
+  .nav-btn.next { background: var(--cyan); color: var(--bg); }
+  .nav-btn.next:hover { background: var(--cyan-bright); }
+  .nav-btn.next:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.next:disabled:hover { background: var(--cyan); }
+  .nav-hint { font-size: 0.78rem; color: var(--dim); }
+  .nav-hint kbd { display: inline-block; padding: 1px 6px; border: 1px solid var(--border); border-radius: 3px; font-family: inherit; font-size: 0.75rem; background: rgba(255,255,255,0.04); }
+
+  .nav-btn:focus-visible, .dot:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); outline-offset: 2px; }
+
+  @media (max-width: 760px) {
+    .topnav, .bottomnav { padding: 0 12px; }
+    .stage { padding: 8px; }
+    .topnav-sub, .nav-hint { display: none; }
+    .nav-btn { padding: 8px 14px; font-size: 0.8rem; }
+    .bt.active { flex-direction: column; }
+    .bt-head { flex: 0 0 auto; border-right: none; border-bottom: 1px solid var(--border); padding: 0 0 14px; flex-direction: row; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    .bt-num { font-size: 3rem; }
+    .bt-when { margin-top: 0; }
+    .split { flex-direction: column; align-items: stretch; }
+    table.mirror td:first-child { white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dot, .nav-btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <nav class="topnav">
+    <div class="topnav-left">
+      <span class="topnav-title">A Reading</span>
+      <span class="topnav-sep">|</span>
+      <span class="topnav-sub">Bennett's five breakthroughs</span>
+    </div>
+    <div class="topnav-right">
+      <span class="slide-counter"><span id="current">1</span> / <span id="total">12</span></span>
+      <a href="https://foxxelabs.ie" target="_top">&#9862; foxxelabs.ie</a>
+    </div>
+  </nav>
+
+  <div class="dotnav" id="dotnav" role="tablist" aria-label="Slides"></div>
+
+  <main class="stage" id="stage">
+
+    <!-- 1 — Title -->
+    <section class="slide title-slide active" aria-label="Slide 1">
+      <div class="kicker">A reading summary</div>
+      <h1>A Brief History of Intelligence</h1>
+      <p class="byline">Max Bennett, 2023 — evolution, AI, and the five breakthroughs that made our brains</p>
+      <p class="meta">
+        Mariner / HarperCollins · ISBN 978-0-06-328634-4<br>
+        <a href="https://www.goodreads.com/book/show/67354032" target="_blank" rel="noopener">goodreads.com/book/show/67354032</a> ·
+        <a href="https://maxsbennett.com/" target="_blank" rel="noopener">maxsbennett.com</a>
+      </p>
+      <span class="badge">The ideas are Bennett's. This is only a doorway into them.</span>
+    </section>
+
+    <!-- 2 — Thesis -->
+    <section class="slide" aria-label="Slide 2">
+      <div class="kicker">The thesis</div>
+      <h2>Five layers, each answering a problem the last one created</h2>
+      <ul class="pts">
+        <li>Intelligence was not one invention. It arrived in five layers, each an answer to a problem the previous layer created.</li>
+        <li>Every layer is still in your head. Nothing was replaced; each was wrapped.</li>
+        <li>AI research has been rediscovering these layers independently — often without noticing that evolution got there first.</li>
+        <li>So the evolutionary order is a design spec: it tells you which capabilities depend on which.</li>
+      </ul>
+    </section>
+
+    <!-- 3 — Timeline -->
+    <section class="slide" aria-label="Slide 3">
+      <div class="kicker">The lineage</div>
+      <h2>Five breakthroughs, one lineage</h2>
+      <div class="timeline-wrap">
+        <svg viewBox="0 0 960 250" role="img" aria-label="Timeline of the five breakthroughs: steering about 600 million years ago, reinforcing about 500 million, simulating about 150 million, mentalizing about 30 million, speaking about 100 thousand years ago. Not to scale.">
+          <line class="tl-line" x1="60" y1="90" x2="900" y2="90"/>
+          <g>
+            <circle class="tl-node" cx="120" cy="90" r="24"/><text class="tl-num" x="120" y="97">1</text>
+            <text class="tl-name" x="120" y="148">Steering</text>
+            <text class="tl-date" x="120" y="175">~600 Mya</text>
+            <text class="tl-clade" x="120" y="199">first bilaterians</text>
+          </g>
+          <g>
+            <circle class="tl-node" cx="300" cy="90" r="24"/><text class="tl-num" x="300" y="97">2</text>
+            <text class="tl-name" x="300" y="148">Reinforcing</text>
+            <text class="tl-date" x="300" y="175">~500 Mya</text>
+            <text class="tl-clade" x="300" y="199">first vertebrates</text>
+          </g>
+          <g>
+            <circle class="tl-node" cx="480" cy="90" r="24"/><text class="tl-num" x="480" y="97">3</text>
+            <text class="tl-name" x="480" y="148">Simulating</text>
+            <text class="tl-date" x="480" y="175">~150 Mya</text>
+            <text class="tl-clade" x="480" y="199">first mammals</text>
+          </g>
+          <g>
+            <circle class="tl-node" cx="660" cy="90" r="24"/><text class="tl-num" x="660" y="97">4</text>
+            <text class="tl-name" x="660" y="148">Mentalizing</text>
+            <text class="tl-date" x="660" y="175">~30 Mya</text>
+            <text class="tl-clade" x="660" y="199">early primates</text>
+          </g>
+          <g>
+            <circle class="tl-node" cx="840" cy="90" r="24"/><text class="tl-num" x="840" y="97">5</text>
+            <text class="tl-name" x="840" y="148">Speaking</text>
+            <text class="tl-date" x="840" y="175">~100 kya</text>
+            <text class="tl-clade" x="840" y="199">early humans</text>
+          </g>
+        </svg>
+      </div>
+      <p class="note">Each breakthrough is tied to a clade in our direct ancestry: the first bilaterian worms, the first vertebrates, the first mammals, the first primates, and early humans. Dates are Bennett's rough anchors, not consensus values; the spacing here is <span class="tag">not to scale</span> — the last step is ~600× more recent than the first.</p>
+    </section>
+
+    <!-- 4 — Steering -->
+    <section class="slide bt" aria-label="Slide 4">
+      <div class="bt-head">
+        <div class="bt-num">1</div>
+        <div><div class="bt-name">Steering</div><div class="bt-when">~600 Mya · first bilaterians</div></div>
+      </div>
+      <div class="bt-body">
+        <ul class="pts">
+          <li>Valence: the world sorted into good and bad. The first neurons that mean something.</li>
+          <li>Steering by gradient — move up a good chemical gradient, down a bad one. No map, no memory of place.</li>
+          <li>Affect: persistent internal states (arousal × valence) that resolve trade-offs between competing drives.</li>
+          <li>Associative learning: habituation, sensitisation, then Pavlovian prediction of good and bad.</li>
+          <li>Dopamine and serotonin already present as the reward/withhold signals everything later builds on.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 — Reinforcing -->
+    <section class="slide bt" aria-label="Slide 5">
+      <div class="bt-head">
+        <div class="bt-num">2</div>
+        <div><div class="bt-name">Reinforcing</div><div class="bt-when">~500 Mya · first vertebrates</div></div>
+      </div>
+      <div class="bt-body">
+        <ul class="pts">
+          <li>Trial-and-error learning in time: credit a reward to actions taken long before it arrived.</li>
+          <li>Dopamine as temporal-difference error — Schultz's neurons and Sutton's TD learning are the same algorithm.</li>
+          <li>Basal ganglia as actor; dopamine as critic. The vertebrate brain is an actor-critic system.</li>
+          <li>Cortex (pallium) as pattern recogniser: invariant states to learn over, solving the generalisation problem.</li>
+          <li>Curiosity as intrinsic reward for novelty — exploration bootstrapped for free.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 — Simulating -->
+    <section class="slide bt" aria-label="Slide 6">
+      <div class="bt-head">
+        <div class="bt-num">3</div>
+        <div><div class="bt-name">Simulating</div><div class="bt-when">~150 Mya · first mammals</div></div>
+      </div>
+      <div class="bt-body">
+        <ul class="pts">
+          <li>Neocortex as a generative model: it renders a simulation of the world, then compares it to input.</li>
+          <li>Vicarious trial and error: test an action in the simulation before paying for it in the world.</li>
+          <li>Episodic memory and hippocampal replay — remembering as re-simulating, planning as simulating forward.</li>
+          <li>Model-based reinforcement learning: the mammal knows why, not just that, an action paid off.</li>
+          <li>Cost: simulation is slow and expensive; evolution kept the fast habit system underneath.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 — Mentalizing -->
+    <section class="slide bt" aria-label="Slide 7">
+      <div class="bt-head">
+        <div class="bt-num">4</div>
+        <div><div class="bt-name">Mentalizing</div><div class="bt-when">~30 Mya · early primates</div></div>
+      </div>
+      <div class="bt-body">
+        <ul class="pts">
+          <li>Granular prefrontal cortex: a model of one's own mind, then repurposed to model others.</li>
+          <li>Theory of mind — predict what another agent believes, wants, and will do next.</li>
+          <li>Imitation learning: acquire a skill by watching, not by trial and error.</li>
+          <li>Anticipating others' needs — the basis of cooperation, teaching, and primate politics.</li>
+          <li>Bigger groups, longer childhoods, more to learn from others: a social arms race.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 — Speaking -->
+    <section class="slide bt" aria-label="Slide 8">
+      <div class="bt-head">
+        <div class="bt-num">5</div>
+        <div><div class="bt-name">Speaking</div><div class="bt-when">~100 kya · early humans</div></div>
+      </div>
+      <div class="bt-body">
+        <ul class="pts">
+          <li>Language is not just signalling; it transfers a simulation from one cortex to another.</li>
+          <li>Thoughts become inheritable: knowledge accumulates across generations instead of dying with each brain.</li>
+          <li>Rests on mentalizing — you cannot teach what you cannot model the listener not knowing.</li>
+          <li>Result: a hive mind. No single human is much smarter than a chimp; the network is.</li>
+          <li>Language shaped the brain as much as the brain shaped language — a runaway loop.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 — AI mirror -->
+    <section class="slide" aria-label="Slide 9">
+      <div class="kicker">Where AI stands</div>
+      <h2>The AI mirror</h2>
+      <p class="lede" style="margin-top:0;margin-bottom:14px">Each breakthrough has already been reinvented in AI — usually in isolation.</p>
+      <table class="mirror">
+        <thead><tr><th>Breakthrough</th><th>Brain mechanism</th><th>AI counterpart</th><th>Status in AI</th></tr></thead>
+        <tbody>
+          <tr><td>1&nbsp; Steering</td><td>Valence, affect, gradient-following</td><td>Reward signal; simple RL agents</td><td class="st solved">Solved, trivially</td></tr>
+          <tr><td>2&nbsp; Reinforcing</td><td>Dopamine as TD error; basal ganglia actor-critic</td><td>Temporal-difference learning; actor-critic</td><td class="st solved">Solved (Sutton &amp; Barto)</td></tr>
+          <tr><td>3&nbsp; Simulating</td><td>Neocortex as generative world model; replay</td><td>Model-based RL; world models; generative models</td><td class="st partial">Partial — brittle world models</td></tr>
+          <tr><td>4&nbsp; Mentalizing</td><td>Granular PFC; theory of mind; imitation</td><td>Inverse RL; imitation learning; self-models</td><td class="st weak">Weak</td></tr>
+          <tr><td>5&nbsp; Speaking</td><td>Language; cultural transmission</td><td>Large language models</td><td class="st strong">Strong — but built first</td></tr>
+        </tbody>
+      </table>
+      <div class="pull">Bennett's point: AI got breakthrough 5 without 3 or 4. Evolution never did.</div>
+    </section>
+
+    <!-- 10 — Language without a world -->
+    <section class="slide" aria-label="Slide 10">
+      <div class="kicker">The contestable part</div>
+      <h2>Language without a world</h2>
+      <div class="split">
+        <div class="txt">
+          <ul class="pts">
+            <li>An LLM is a breakthrough-5 system trained on the output of breakthrough-5 minds.</li>
+            <li>It inherits the residue of human simulation and mentalizing in text — but does not itself simulate a world or model a speaker.</li>
+            <li>Hence the failure signature: fluent, confident, and unable to check a claim against anything but more text.</li>
+            <li>Bennett's prescription: build the lower layers — affect, model-based learning, a self-model — rather than scale the top one.</li>
+          </ul>
+          <div class="pull">This is the book's most contestable claim, and its most useful one.</div>
+        </div>
+        <div class="viz" role="img" aria-label="Layer stack: layer 5, speaking, lit; layers 1 to 4 absent">
+          <div class="layers">
+            <div class="layer lit"><b>5</b> Speaking</div>
+            <div class="layer"><b>4</b> Mentalizing</div>
+            <div class="layer"><b>3</b> Simulating</div>
+            <div class="layer"><b>2</b> Reinforcing</div>
+            <div class="layer"><b>1</b> Steering</div>
+          </div>
+          <div class="layer-cap">Layer 5 lit; 1–4 absent</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 — Principles -->
+    <section class="slide" aria-label="Slide 11">
+      <div class="kicker">Patterns across the five</div>
+      <h2>Recurring design principles</h2>
+      <div class="cards">
+        <div class="pcard"><h3>Additive, never replaced</h3><p>Each new layer wraps the old. The worm's valence circuit still runs your mood.</p></div>
+        <div class="pcard"><h3>Problems breed solutions</h3><p>Steering created trade-offs → affect. Delayed reward → TD learning. Costly trial → simulation.</p></div>
+        <div class="pcard"><h3>Fast and slow, side by side</h3><p>Habit (model-free) and planning (model-based) coexist; the brain arbitrates between them.</p></div>
+        <div class="pcard"><h3>Prediction is the substrate</h3><p>From Pavlov to neocortex to language, the recurring trick is predicting what comes next.</p></div>
+        <div class="pcard"><h3>Social pressure drives cognition</h3><p>Breakthroughs 4 and 5 are answers to other minds, not to the physical world.</p></div>
+        <div class="pcard"><h3>Order is a dependency graph</h3><p>You can't get reliable mentalizing without simulation, or teaching without mentalizing.</p></div>
+      </div>
+    </section>
+
+    <!-- 12 — Close -->
+    <section class="slide" aria-label="Slide 12">
+      <div class="kicker">What the book leaves you with</div>
+      <h2>Intelligence is a stack, and evolution built it bottom-up. AI has built it top-down.</h2>
+      <ul class="pts">
+        <li>The interesting engineering is in the middle layers — simulation and mentalizing — where AI is weakest.</li>
+        <li><span class="tag">Caveats:</span> dating and clade assignments are simplified; the neuroscience is a synthesis, not a settled account; the LLM argument predates the interpretability evidence of 2024–26.</li>
+      </ul>
+      <div class="ask">If intelligence was built from the bottom up, what do we miss by building AI from the top down?</div>
+      <div class="credit">
+        <div><strong>Read the book.</strong> Max S. Bennett, <em>A Brief History of Intelligence</em> (Mariner Books, 2023). This deck is a short reader's overview; the ideas, the evidence and the argument are his, and he makes them far better.</div>
+        <div><a href="https://maxsbennett.com/" target="_blank" rel="noopener">maxsbennett.com</a> · <a href="https://www.goodreads.com/book/show/67354032" target="_blank" rel="noopener">the book on Goodreads</a></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottomnav">
+    <button class="nav-btn prev" id="prevBtn" disabled><span>&#8592;</span> Prev</button>
+    <span class="nav-hint"><kbd>&#8592;</kbd> <kbd>&#8594;</kbd> Arrow keys to navigate</span>
+    <button class="nav-btn next" id="nextBtn">Next <span>&#8594;</span></button>
+  </nav>
+
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const TOTAL = slides.length;
+  let current = 1;
+
+  const counterEl = document.getElementById('current');
+  document.getElementById('total').textContent = TOTAL;
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotnav  = document.getElementById('dotnav');
+  const stage   = document.getElementById('stage');
+
+  const titles = [
+    'Title', 'The thesis', 'Five breakthroughs, one lineage', 'Steering', 'Reinforcing',
+    'Simulating', 'Mentalizing', 'Speaking', 'The AI mirror', 'Language without a world',
+    'Recurring design principles', 'What the book leaves you with'
+  ];
+
+  for (let i = 1; i <= TOTAL; i++) {
+    const dot = document.createElement('button');
+    dot.className = 'dot' + (i === 1 ? ' active' : '');
+    dot.setAttribute('aria-label', 'Go to slide ' + i + ': ' + (titles[i - 1] || ''));
+    dot.addEventListener('click', () => goTo(i));
+    dotnav.appendChild(dot);
+  }
+  const dots = dotnav.querySelectorAll('.dot');
+
+  function goTo(n, fromHash) {
+    if (n < 1 || n > TOTAL) return;
+    current = n;
+    slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    slides[n - 1].scrollTop = 0;
+    counterEl.textContent = n;
+    prevBtn.disabled = (n === 1);
+    nextBtn.disabled = (n === TOTAL);
+    dots.forEach((d, i) => d.classList.toggle('active', i === n - 1));
+    if (!fromHash) { try { history.replaceState(null, '', '#' + n); } catch (e) {} }
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft')  goTo(current - 1);
+    if (e.key === 'ArrowRight') goTo(current + 1);
+  });
+
+  let touchStartX = 0;
+  stage.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 60) { if (dx < 0) goTo(current + 1); else goTo(current - 1); }
+  }, { passive: true });
+
+  const h = parseInt((location.hash || '').replace('#', ''), 10);
+  if (h >= 1 && h <= TOTAL) goTo(h, true);
+</script>
+
+</body>
+</html>

@@ -1,67 +1,67 @@
 {
-  "updatedAt": "2026-09-28T14:59:47.314Z",
+  "updatedAt": "2026-11-19T16:26:29.137Z",
   "pick": {
-    "id": "XiaomiMiMo/MiMo-V2.6-Pro-RL",
-    "url": "https://hf.co/XiaomiMiMo/MiMo-V2.6-Pro-RL",
-    "author": "XiaomiMiMo",
-    "name": "MiMo-V2.6-Pro-RL",
-    "likes": 571,
-    "downloads": 76518,
-    "createdAt": "2026-09-21T15:39:33.000Z",
-    "ageDays": 7,
-    "blurb": "MiMo-V2.6-Pro handles vision, audio, and video alongside text in a single model with long-context support and agent capabilities. If your studio is prototyping multimodal agents or needs to process mixed media without orchestrating separate pipelines, the 42K downloads and RL-tuned weights merit a production evaluation.",
-    "surfacedAt": "2026-09-25"
+    "id": "NousResearch/Arete-27B",
+    "url": "https://hf.co/NousResearch/Arete-27B",
+    "author": "NousResearch",
+    "name": "Arete-27B",
+    "likes": 765,
+    "downloads": 13499,
+    "createdAt": "2026-11-06T19:31:28.000Z",
+    "ageDays": 13,
+    "blurb": "Arete is a supervised fine-tune of Qwen3.8-27B trained on Nous Research's value-aligned dataset, shipping in safetensors with higher engagement than the current pick. If you're building on the same base model, this is worth comparing against DSpine—you get task-specific behavior tuning instead of just inference acceleration.",
+    "surfacedAt": "2026-11-13"
   },
   "also": [
     {
-      "id": "XingChen-AGI/Xing4.0-29B-A4B",
-      "url": "https://hf.co/XingChen-AGI/Xing4.0-29B-A4B",
-      "author": "XingChen-AGI",
-      "name": "Xing4.0-29B-A4B",
-      "likes": 1790,
-      "downloads": 45834,
-      "createdAt": "2026-09-16T06:44:40.000Z",
-      "ageDays": 12
+      "id": "maxwell-model/Maxwell-V1-Flash",
+      "url": "https://hf.co/maxwell-model/Maxwell-V1-Flash",
+      "author": "maxwell-model",
+      "name": "Maxwell-V1-Flash",
+      "likes": 263,
+      "downloads": 1703,
+      "createdAt": "2026-10-13T07:53:39.000Z",
+      "ageDays": 37
     },
     {
-      "id": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
-      "url": "https://hf.co/XiaomiMiMo/MiMo-V2.6-Flash-RL",
-      "author": "XiaomiMiMo",
-      "name": "MiMo-V2.6-Flash-RL",
-      "likes": 504,
-      "downloads": 28842,
-      "createdAt": "2026-09-21T15:39:51.000Z",
-      "ageDays": 7
-    },
-    {
-      "id": "Altworld/Hemmingway-1",
-      "url": "https://hf.co/Altworld/Hemmingway-1",
-      "author": "Altworld",
-      "name": "Hemmingway-1",
-      "likes": 755,
-      "downloads": 7478,
-      "createdAt": "2026-09-20T12:10:31.000Z",
+      "id": "nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft",
+      "url": "https://hf.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft",
+      "author": "nvidia",
+      "name": "Qwen3.5-4B-Qwen3.8-27B-Draft",
+      "likes": 109,
+      "downloads": 757,
+      "createdAt": "2026-11-11T20:23:07.000Z",
       "ageDays": 8
     },
     {
-      "id": "orcarouter/OrcaSAQ-2-27B",
-      "url": "https://hf.co/orcarouter/OrcaSAQ-2-27B",
-      "author": "orcarouter",
-      "name": "OrcaSAQ-2-27B",
-      "likes": 183,
-      "downloads": 1663,
-      "createdAt": "2026-09-24T03:44:51.000Z",
-      "ageDays": 4
+      "id": "LiquidAI/LFM3-1.7B",
+      "url": "https://hf.co/LiquidAI/LFM3-1.7B",
+      "author": "LiquidAI",
+      "name": "LFM3-1.7B",
+      "likes": 1984,
+      "downloads": 119783,
+      "createdAt": "2026-10-23T21:35:42.000Z",
+      "ageDays": 27
     },
     {
-      "id": "yandex/AliceAI-Foundation-80B-A3B-Base",
-      "url": "https://hf.co/yandex/AliceAI-Foundation-80B-A3B-Base",
-      "author": "yandex",
-      "name": "AliceAI-Foundation-80B-A3B-Base",
-      "likes": 353,
-      "downloads": 3650,
-      "createdAt": "2026-09-12T10:32:07.000Z",
-      "ageDays": 16
+      "id": "microsoft/Aion-1.0-Instruct-2.3B",
+      "url": "https://hf.co/microsoft/Aion-1.0-Instruct-2.3B",
+      "author": "microsoft",
+      "name": "Aion-1.0-Instruct-2.3B",
+      "likes": 62,
+      "downloads": 788,
+      "createdAt": "2026-11-18T17:05:50.000Z",
+      "ageDays": 1
+    },
+    {
+      "id": "StarpowerTechnology/WVY-Blender-5m",
+      "url": "https://hf.co/StarpowerTechnology/WVY-Blender-5m",
+      "author": "StarpowerTechnology",
+      "name": "WVY-Blender-5m",
+      "likes": 76,
+      "downloads": 1173,
+      "createdAt": "2026-11-12T05:26:09.000Z",
+      "ageDays": 7
     }
   ]
 }

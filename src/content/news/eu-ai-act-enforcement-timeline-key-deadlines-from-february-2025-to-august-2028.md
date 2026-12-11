@@ -10,6 +10,13 @@ significance: "high"
 entities: ["EU AI Act", "European Commission", "European AI Office", "GPAI models", "AI Office of Ireland"]
 irishEuAngle: true
 updates:
+  - { date: 2026-10-12, note: "The EU AI Act (Regulation EU 2024/1689) enforcement milestone for Chapter V rules governing General Purpose AI (GPAI) models took binding effect on August 2, 2026.", sourceUrl: "https://cubbbix.com/blog/ai-regulation-october-2026-global-update" }
+  - { date: 2026-10-12, note: "Under the EU AI Act, models classified as presenting systemic risk are defined by a cumulative compute threshold exceeding 10^25 floating-point operations (FLOPs), as defined under Article 51.", sourceUrl: "https://cubbbix.com/blog/ai-regulation-october-2026-global-update" }
+  - { date: 2026-10-12, note: "Systemic risk model developers under the EU AI Act must perform mandatory adversarial testing (red-teaming), document and report serious incidents to the European AI Office, ensure advanced cybersecur", sourceUrl: "https://cubbbix.com/blog/ai-regulation-october-2026-global-update" }
+  - { date: 2026-10-09, note: "Article 50 of the EU AI Act began to apply on August 2, 2026.", sourceUrl: "https://www.aljazeera.com/news/2026/8/6/what-came-into-force-with-the-eus-ai-act-this-week-and-what-didnt" }
+  - { date: 2026-10-04, note: "The EU AI Act became applicable on 2 August 2026, with certain exceptions.", sourceUrl: "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" }
+  - { date: 2026-10-04, note: "The EU AI Act prohibits nine specific practices, including social scoring, emotion recognition in workplaces and educational institutions, untargeted scraping of internet or CCTV material to build fac", sourceUrl: "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" }
+  - { date: 2026-10-04, note: "Ireland's Regulation of Artificial Intelligence Bill 2026 provides for penalties reaching 7% of worldwide turnover for the most serious violations of the EU AI Act.", sourceUrl: "https://www.williamfry.com/knowledge/ireland-unveils-ai-enforcement-blueprint-key-business-impacts-for-2026/" }
   - { date: 2026-09-24, note: "The provisional agreement introduces a fixed new application date of 2 December 2027 for stand-alone high-risk AI systems (Annex III use cases).", sourceUrl: "https://www.consilium.europa.eu/en/press/press-releases/2026/05/07/artificial-intelligence-council-and-parliament-agree-to-simplify-and-streamline-rules/" }
   - { date: 2026-09-24, note: "The provisional agreement introduces a fixed new application date of 2 August 2028 for high-risk AI systems embedded in products (Annex I).", sourceUrl: "https://www.consilium.europa.eu/en/press/press-releases/2026/05/07/artificial-intelligence-council-and-parliament-agree-to-simplify-and-streamline-rules/" }
   - { date: 2026-09-24, note: "The Commission started enforcing AI Act rules and new transparency requirements on 2 August 2026.", sourceUrl: "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" }
@@ -533,7 +540,7 @@ updates:
   - { date: 2026-06-19, note: "Deployers of AI content systems have fewer than 53 days to implement disclosure obligations before the August 2, 2026 enforcement deadline.", sourceUrl: "https://techjacksolutions.com/eu-ai-act-news/june-2026/" }
   - { date: 2026-06-19, note: "The AI Act entered into force on 1 August 2024, and will be fully applicable 2 years later on 2 August 2026.", sourceUrl: "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" }
 draft: false
-updatedDate: 2026-09-24
+updatedDate: 2026-10-12
 ---
 
 ## The EU AI Act's Phased Entry into Force

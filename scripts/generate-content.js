@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadCorpusWindow, findDuplicate, appendUpdates, makeStory, vectorize, NEWS_DIR } from './dedupe.js';
+import { classifySource } from '../src/lib/grounding.js';
+import { fitsStory } from '../src/lib/timeline.js';
 import {
   resolveSourceUrl, normalizeClaim, appendClaims, loadClaims,
   foldIncomingClaims, raiseConfidence, claimId,
@@ -585,7 +587,17 @@ tags: [${postData.tags.map(t => `"${t}"`).join(', ')}]`;
     }
   }
 
-  frontmatter += `\ndraft: false\n---\n\n`;
+  // A news item must cite a specific article. A fetched URL can still be a
+  // homepage or a section index (anthropic.com/news), which is how ungrounded
+  // items reached the site. Same rule as src/lib/grounding.js (which also hides
+  // such items at build time): write them as drafts — never published, but kept
+  // in the dedupe corpus so the gate remembers the story and does not
+  // regenerate it.
+  const ungrounded = type === 'news' ? classifySource(postData.sourceUrl) : null;
+  if (ungrounded) {
+    console.warn(`   ⚠️  sourceUrl is ${ungrounded} (${postData.sourceUrl ?? 'none'}) — writing as draft, not publishing.`);
+  }
+  frontmatter += `\ndraft: ${ungrounded ? 'true' : 'false'}\n---\n\n`;
 
   const fullContent = frontmatter + postData.content;
   const outputDir = path.join(__dirname, '..', 'src', 'content', type);
@@ -693,7 +705,16 @@ async function main() {
           // story already states are CORROBORATION — they raise confidence (via an
           // append-only superseding claim) rather than cluttering the timeline.
           const storyClaims = claimsByStory.get(hit.match.slug) || [];
-          const { novel, corroborating } = foldIncomingClaims(claims, storyClaims);
+          const { novel: rawNovel, corroborating } = foldIncomingClaims(claims, storyClaims);
+          // A research run gathers claims about the whole topic; only those that
+          // name this story's headline entities belong on its timeline, and at
+          // most FOLD_CAP per run (src/lib/timeline.js). Without this, broad
+          // stories became attractors holding hundreds of off-topic notes.
+          const FOLD_CAP = 3;
+          const novel = rawNovel.filter((c) => fitsStory(c.statement, hit.match)).slice(0, FOLD_CAP);
+          if (rawNovel.length > novel.length) {
+            console.log(`   ↳ ${rawNovel.length - novel.length} novel claim(s) not about "${hit.match.slug}" — not folded.`);
+          }
 
           const toPersist = novel.map((c) => ({ ...c, story_id: hit.match.slug }));
           for (const { incoming, matched } of corroborating) {

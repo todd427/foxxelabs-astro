@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// Suggested Reading — books Todd recommends. To add one, add an entry below;
+// nothing else needs touching. Keep `note` to what the book argues, in our words.
+interface Book {
+  title: string;
+  subtitle?: string;
+  author: string;
+  theme: string;
+  note: string;
+  links: { label: string; url: string }[];
+}
+
+const BOOKS: Book[] = [
+  {
+    title: 'A Brief History of Intelligence',
+    author: 'Max Bennett',
+    theme: 'How intelligence arose',
+    note: `Evolution of the brain told as five breakthroughs (steering, reinforcing, simulating, mentalizing, speaking), set beside the history of AI. Each layer solved a problem its predecessor created, and the old layers are still running underneath.`,
+    links: [
+      { label: "Author's site", url: 'https://maxsbennett.com/' },
+      { label: 'Goodreads', url: 'https://www.goodreads.com/book/show/67354032' },
+      { label: 'Our short overview', url: '/resources/bennett-five-breakthroughs/' },
+    ],
+  },
+  {
+    title: 'A Thousand Brains',
+    subtitle: 'A New Theory of Intelligence',
+    author: 'Jeff Hawkins',
+    theme: 'How the brain does it',
+    note: `Hawkins argues that the brain uses map-like structures to build not one model of the world but many, one for everything we know. Foreword by Richard Dawkins; the later chapters turn the theory toward machine intelligence.`,
+    links: [
+      { label: 'Publisher page (Basic Books)', url: 'https://www.hachettebookgroup.com/titles/jeff-hawkins/a-thousand-brains/9781541675797/' },
+    ],
+  },
+  {
+    title: 'The AGI Chronicles',
+    subtitle: 'The Inside Story of the Race to Create an Artificial Superintelligence',
+    author: 'Kevin Roose',
+    theme: 'How the machines are being built',
+    note: `A behind-the-scenes account of the effort to build artificial general intelligence, drawn from more than 150 interviews with people at OpenAI, Anthropic and Google DeepMind. Farrar, Straus and Giroux, October 2026. The human story that sits beside Bennett's and Hawkins' accounts of how minds work.`,
+    links: [
+      { label: 'Book site', url: 'https://theagichronicles.com/' },
+    ],
+  },
+];
+---
+
+<BaseLayout title="Suggested Reading · Foxxe Labs" description="Books recommended by Foxxe Labs on how intelligence evolved, how the brain works, and how people can live well alongside AI.">
+  <div class="reading">
+    <h1>Suggested Reading</h1>
+    <p class="muted lede">
+      Three books, read in this order: how intelligence arose, how the brain does it,
+      and how the machines are being built. Go to the books themselves; the links below
+      point to their authors and publishers.
+    </p>
+
+    <div class="grid">
+      {BOOKS.map((b, i) => (
+        <article class="card book">
+          <div class="theme">{i + 1}. {b.theme}</div>
+          <h2>{b.title}</h2>
+          {b.subtitle && <div class="subtitle">{b.subtitle}</div>}
+          <div class="author">{b.author}</div>
+          <p>{b.note}</p>
+          <ul class="links">
+            {b.links.map(l => (
+              <li><a href={l.url}>{l.label} →</a></li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .reading { max-width: 980px; margin: 0 auto; }
+  .lede { max-width: 720px; font-size: 1.1rem; line-height: 1.6; margin: 0 0 28px 0; }
+  .grid { display: grid; gap: 18px; }
+  .book h2 { font-size: 1.5rem; margin-bottom: 2px; }
+  .theme {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--accent2);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .subtitle { color: var(--muted); font-style: italic; }
+  .author { font-weight: 700; margin: 6px 0 10px 0; }
+  .book p { color: var(--muted); line-height: 1.6; margin: 0 0 12px 0; }
+  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+</style>

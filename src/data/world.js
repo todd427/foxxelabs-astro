@@ -1,7 +1,7 @@
 // src/data/world.js
 //
 // The census behind /world. One row per project; the page renders nothing that
-// is not in here. Source of truth is the Rialu registry — when a status or a
+// is not in here. Source of truth is the Rialu registry (last synced 29 Oct 2026) — when a status or a
 // phase changes there, change it here.
 //
 //   status: 'live'  — live / serving
@@ -20,7 +20,7 @@ export const REGIONS = [
     items: [
       { name: "Lorg", status: "live", blurb: "A worldline tracker — GPS and biometrics braided into one personal timeline. The 3D worm renders and the phone app is at v0.3.6; the work has been resting since June." },
       { name: "Someday", status: "plan", blurb: "A sovereign personal-AI shell at someday.irish — your own assistant, on your own hardware, under your own law." },
-      { name: "Cruinne", status: "build", blurb: "A world-model experiment with a React face — first milestone working, all four planned layers in code." },
+      { name: "Cruinne", status: "plan", blurb: "A story-world canon and continuity tool built on the Cody's War books — first milestone working, all four planned layers in code. Stopped in September as brittle: it finds continuity problems it cannot help fix." },
     ],
   },
   {
@@ -30,21 +30,33 @@ export const REGIONS = [
     items: [
       { name: "Aigne", status: "live", blurb: "The cognition gateway: one OpenAI-compatible front door to the whole fleet. Routes every request to the cheapest sufficient brain and bills it in joules, not vibes. v0.1 serving across two nodes." },
       { name: "Timire", status: "live", blurb: "The steward: a job queue and dispatcher that loads a stack of project briefs and works the fleet overnight, reporting at morning standup." },
-      { name: "Mnemos", status: "live", blurb: "The memory: 121,000 documents spanning 1996 to this morning, searchable by meaning and by keyword at once. Several other projects stand on it." },
+      { name: "Mnemos", status: "live", blurb: "The memory: 123,000 documents spanning 1996 to this morning, searchable by meaning and by keyword at once. Several other projects stand on it." },
       { name: "Taithí", status: "live", blurb: "Experience: a continual-learning layer that teaches the local models facts as they are asserted — and revokes them when they aren't." },
       { name: "Fiosrú", status: "live", blurb: "Inquiry: fork an investigation to a background researcher, collect the answer when it's done." },
       { name: "Gléas", status: "live", blurb: "The instrument rack: local model serving across the GPU fleet." },
       { name: "Mothú", status: "live", blurb: "Feeling: an affective salience source, so the stack knows what mattered, not just what was said." },
       { name: "Colainn", status: "live", blurb: "The body: a time-series store for biometrics — the stack's medulla." },
+      { name: "Guth", status: "live", blurb: "Voice: a restyle app that hands a draft back in the author's own non-fiction voice, and logs every edit made to it as the training signal for a voice adapter. Serving on Lily." },
+      { name: "Tuiscint", status: "live", blurb: "Understanding: a from-scratch pretrained decoder, now trained and served as a public demo at tuiscint.uk with the joules for each answer shown on the page. Its paper is in draft." },
       { name: "Macalla", status: "build", blurb: "Echo: a fine-tuned model that writes in the author's own register, trained on thirty years of his prose." },
       { name: "Measure", status: "build", blurb: "The evaluation harness — how the stack knows whether a model change was an improvement or a story." },
-      { name: "Garden", status: "build", blurb: "VRAM pooling across three GPUs and a dedicated network lane — growing larger models than any one card can hold." },
       { name: "Ceann", status: "build", blurb: "The head: a model-agnostic boundary gate — the stack's prefrontal check on any model it fronts. First two milestones built and measured." },
-      { name: "Tuiscint", status: "build", blurb: "Understanding: a from-scratch pretrained decoder — corpus and eval locked, awaiting its training run." },
       { name: "Imeall", status: "build", blurb: "The edge: a concept-and-claim map drawn over the memory layer. The inward pass now reads each new paper against what you already hold, and /field draws the field and where you are not yet on it." },
-      { name: "Sleep cluster", status: "build", blurb: "Léargas, Aislinge, Radharc: overnight consolidation — compiling each day's experience into the models while the human sleeps. Parts already running." },
-      { name: "Cuimhin", status: "build", blurb: "Remembrance, open-sourced: the generic retrieval shell extracted from Mnemos under Apache-2.0. Design docs written, the M0 skeleton in build." },
-      { name: "Codoir", status: "plan", blurb: "The coder: a from-scratch code model sharing Tuiscint's rig. Phase 0 sizing authorised and the serve brief written — the bootstrap not yet." },
+      { name: "Sleep cluster", status: "build", blurb: "Léargas, Aislinge, Radharc: overnight consolidation — compiling each day's experience into the models while the human sleeps. Parts already running. Suan, the slow half that would compile evaluated dreams into model weights, is stalled at its go/no-go." },
+      { name: "Cuimhin", status: "live", blurb: "Remembrance, now open source: the generic hybrid-retrieval shell extracted from Mnemos, released under Apache-2.0 — version 0.1.0 shipped to PyPI on 24 September. M3 acceptance is next, then M2." },
+      { name: "Codoir", status: "build", blurb: "The coder: a from-scratch code model sharing Tuiscint's rig, now training on Poppy. The Phase 0.5 reports are in — the executor-verified pool stays small (every one of the first arm's 159 candidates proved unanchorable), and that low yield is the finding. The 500M pretrain gained a WSD schedule ported from Fás, atomic checkpoints and a systemd unit on 29 October." },
+      { name: "Moncaí", status: "build", blurb: "Monkeys: a ladder of story generators, from random monkeys up to a tiny transformer, all writing about the Seomra room — a probe of the floor between not-LLM and LLM. Repo seeded on 15 October with a PRD and the first build brief." },
+      { name: "Fíodóir", status: "build", blurb: "The weaver: Codoir's web-stack sibling, bootstrapped from it with a web executor. Its first diff has shipped on the site's own stack." },
+      { name: "Luascadh", status: "build", blurb: "Replay: does hippocampus-style episodic replay beat plain epochs under BabyLM rules? On eight seeds, yes — replay repairs forgetting, with a +0.44 effect (95% CI 0.08 to 0.79) that does not depend on the stage order (D18, 24 October). The paper's first full draft is written and reframed to lead with the staged-stream result." },
+      { name: "Fás", status: "build", blurb: "Growth: a staged-pretraining ladder — warm-started growth plus a WSD schedule, giving intermediate models that can be deployed along the way. The first rung has been run and redone, and a corpus extension of about 32 billion unseen tokens is built." },
+      { name: "Garden", status: "plan", blurb: "VRAM pooling across three GPUs and a dedicated network lane — growing larger models than any one card can hold. The lane and toolchain are provisioned; paused before any measurement while other work goes first." },
+      { name: "Lionsa", status: "plan", blurb: "Lens: the browser-native sibling of Cuimhin, hybrid retrieval in a tab. Shelved on 16 September — docs only, never built." },
+      { name: "Ciall", status: "build", blurb: "Sense: a two-model small-data project — a language model and a separate reasoner behind a swappable interface, with held-out task families frozen and hashed before any training generator existed. M2 closed on 19 October with all twelve training families registered; decision 0006, the reasoner, is decided. An Xid A/B on the training rig showed the GPU faults are not launch-rate driven, so the hardware question stays open." },
+      { name: "Bunús", status: "build", blurb: "Foundation: the clean-provenance arm — a swap of the Qwen teacher for a chain that can be released. Phase 1 ran 22 to 26 October and R1 failed on over-refusal, so there is no release; the paper's fifth-arm section is written, and the next brief needs a different generator." },
+      { name: "Léitheoir", status: "plan", blurb: "Reader: planned, not scheduled. No repo, nothing built, no rush." },
+      { name: "Eolas", status: "build", blurb: "Knowledge: the reference machine for the words — what a word refers to, with a learning DAG and a growable vocabulary. Registered on 7 October; by the 19th a reader pilot had run (the 8B pretrained reader failed most of its pass criteria) and the extraction series had measured a 252-kind hierarchy at 0.83 weighted precision." },
+      { name: "Feasa", status: "plan", blurb: "Knowing: a knowing machine rather than a guessing one, starting from a store of around forty thousand written words. Split from Eolas on 11 October; a concept note, nothing built." },
+      { name: "Síol", status: "plan", blurb: "Seed: evolving a local learning rule for a small, joule-scored language learner — the target is a three-year-old that can learn. Plan v0.3 with a CHILDES exposure-curve measurement arm and a fast Hebbian memory in the design; no code yet." },
     ],
   },
   {
@@ -55,14 +67,19 @@ export const REGIONS = [
       { name: "Beirt", status: "live", blurb: "Two of them: an open, bring-your-own-key tool that runs the same prompt through two models side by side." },
       { name: "Ainm", status: "live", blurb: "The name: clears a candidate company name against the register, the domains, and trademark risk in one pass." },
       { name: "Eric", status: "live", blurb: "The marketing man: an intelligence agent who watches markets, keeps the pipeline, and answers go-to-market questions." },
-      { name: "Aibí", status: "live", blurb: "Ripe: a report and roadmap generator built for SME digitalisation work." },
       { name: "Saothar", status: "live", blurb: "Labour: an Irish labour-market signal service built on CSO data." },
       { name: "Úire", status: "live", blurb: "Freshness: a preprint frontier monitor running nightly, unattended — with an open browser lens on the way." },
-      { name: "Féirín", status: "build", blurb: "A small gift: QR voucher keys that let a stranger try the tools with a capped budget." },
+      { name: "Féirín", status: "live", blurb: "A small gift: QR voucher keys that let a stranger try Beirt with a capped budget. Built and live, with its own MCP surface behind sign-in." },
+      { name: "GlassBox", status: "live", blurb: "The glass box: a deliberately tiny transformer simulator in NumPy, 1,352 parameters with every step of the forward pass traced and clickable. It trains in the browser with hand-written backpropagation, and runs baseline-against-variant experiments over matched seeds. Live at glassformer.com." },
+      { name: "Dréacht", status: "live", blurb: "Draft: a beta-reader tool — share a draft by link, decide who may read it, get margin notes back. FastAPI and SQLite on Fly, live since 26 October at dreacht.foxxelabs.ie, waiting on its first draft and its first reader." },
       { name: "Translator", status: "build", blurb: "EPUB in, publishable German out. The first title is in flight." },
       { name: "Sruth", status: "build", blurb: "The stream: an economic model of Ireland with a live dashboard." },
       { name: "Anseo", status: "build", blurb: "Here: a community platform with sign-in and a deep roadmap." },
       { name: "Solas", status: "build", blurb: "Light: a data-driven slide-deck compiler." },
+      { name: "Aibí", status: "build", blurb: "Ripe: a report and roadmap generator for SME digitalisation work — a working demo, not a product." },
+      { name: "Tigh", status: "build", blurb: "House: an Oireachtas bill-watcher and civic-participation app, running on the live record with a constituency picker and a nightly refresh." },
+      { name: "Tráth", status: "build", blurb: "Time: a mobile assistant for ATU students. A working prototype on invented data — the next step is approvals, not code." },
+      { name: "Aibosca", status: "plan", blurb: "AI box: a per-SME on-premises appliance running a local model with one Cuimhin instance per business. Briefed; nothing built, nothing sold." },
     ],
   },
   {
@@ -72,6 +89,8 @@ export const REGIONS = [
     wide: true,
     items: [
       { name: "ATU teaching", status: "build", blurb: "Two routes to the lectern: a module insertion into the Applied AI masters, and a lecturer application in flight." },
+      { name: "SophIA", status: "build", blurb: "An ATU faculty-funded active-learning pilot: a lecturer uploads their materials, the system reads them and generates quizzes, flashcards and training material in a form students can use and teachers can grade. M0 ran on an MSc cyberpsychology module; M1 generation with a repair pass and a review site landed on 29 October. MVP targeted for 30 November." },
+      { name: "Cleachtadh", status: "build", blurb: "Practice: a training simulator in which a human learner guides a simulated patient, Othar, with a simulated mentor, Meantóir, at their shoulder — the inverse of a model that asks the questions itself. Phase 0 spine, PRD and Phase 1 brief are in the repo; nothing trained." },
       { name: "HAX PhD", status: "plan", blurb: "A research PhD in human-AI interaction, in planning — the long route to being the person Ireland calls about this." },
       { name: "BWAI course", status: "build", blurb: "Building With AI: a six-week course teaching people to ship with these tools." },
       { name: "Aithint", status: "build", blurb: "Recognition: a course project on spotting AI failure modes; demo stage." },
@@ -79,6 +98,9 @@ export const REGIONS = [
       { name: "Trust session", status: "build", blurb: "Trust, cybertrust, and AI: an interactive session for an applied-AI masters cohort." },
       { name: "Solopreneur book", status: "build", blurb: "The AI Solopreneur: a field report on running a one-person, AI-leveraged shop — written by someone actually doing it." },
       { name: "Cyberpsych research", status: "build", blurb: "The masters research thread, continuing toward journal publication." },
+      { name: "Suibhre", status: "build", blurb: "Instruments for the ATU student panel, \"How students work with AI\": the human strand of the PhD. The first-wave survey is written out in full; nothing is ethics-approved yet." },
+      { name: "Treoir", status: "plan", blurb: "Guidance: cited answers over ATU's published policies and procedures. The brief and a 24-question gold set are written; nothing is built yet." },
+      { name: "Micro-credentials", status: "plan", blurb: "Two spring-2027 pilots, AI-assisted software engineering and Directing AI, each with a programme specification and pilot plan drafted. Nothing has been sent to ATU yet." },
     ],
   },
   {
@@ -99,6 +121,7 @@ export const REGIONS = [
       { name: "firstlight", status: "build", blurb: "The fleet environment kit: dotfiles, manifests, and per-host install scripts, version-controlled." },
       { name: "git-mcp", status: "live", blurb: "Git over MCP: clone, branch, diff, commit and push across the repos without leaving the conversation." },
       { name: "foxxe-mcp", status: "live", blurb: "The shared tool-plumbing every service stands on. v0.5.3 — and as of September all eleven MCP servers in the fleet run on it." },
+      { name: "Giúl", status: "live", blurb: "Joule: the fleet's one energy ruler — a small library that charges every answer for energy above idle the same way across Aigne, Tuiscint and Gléas, so a comparison is evidence rather than an argument." },
     ],
   },
   {
@@ -107,8 +130,8 @@ export const REGIONS = [
     sub: "the back country — the wider estate",
     wide: true,
     items: [
-      { name: "Stór", status: "live", blurb: "The store: the storefront platform behind stor.irish — the publishing arm's till." },
-      { name: "Foxxe Frey backlist", status: "live", blurb: "The fiction backlist, selling at foxxefrey.com." },
+      { name: "Stór", status: "live", blurb: "The store: the storefront platform behind stor.irish. Version 1 is deployed, but it is not selling yet." },
+      { name: "Foxxe Frey backlist", status: "live", blurb: "The fiction backlist, published and on sale." },
       { name: "Foxxe Covers", status: "build", blurb: "Cover production for the books, in development." },
       { name: "Reasons for Discord", status: "build", blurb: "A written work, in drafting." },
       { name: "sionnach", status: "live", blurb: "The fox: the umbrella site at sionnach.ie sheltering the smaller tools." },
@@ -133,9 +156,10 @@ export const REGIONS = [
       { name: "CyberSafer", status: "live", blurb: "Online-safety resources at cybersafer.uk." },
       { name: "UCAHub", status: "build", blurb: "The masters study platform — pre-live, ethics approval pending." },
       { name: "URBS", status: "build", blurb: "A city in a game: playable prototype." },
+      { name: "Gaisce", status: "build", blurb: "Feat: a fantasy role-playing engine where you become what you do — no class lock, growth by use, an optional LLM dungeon master and LLM players, map and plot builders. M0 engine with its tests and a FastAPI web client, 20 October; the M1 play loop is next." },
       { name: "Stele", status: "plan", blurb: "Shelved: the UE5 forerunner that URBS superseded." },
       { name: "Faire", status: "build", blurb: "The watch: a desktop app at phase 4." },
-      { name: "Teas", status: "build", blurb: "Heat: fleet thermal telemetry, scaffolded — blocked on a telemetry brief." },
+      { name: "Teas", status: "build", blurb: "Heat: fleet thermal telemetry, running against live fleet data, installable over SSH, with a command-line view and a header strip." },
       { name: "Áit", status: "build", blurb: "Place: a prototype carrying a thesis test." },
       { name: "Scéal", status: "build", blurb: "Story: multi-voice audio rendering of prose — speaker attribution, a cast list, and a voice per character." },
       { name: "Sanas", status: "plan", blurb: "Glossary: v0.1 spec accepted, early scaffold." },
@@ -154,6 +178,7 @@ export const REGIONS = [
       { name: "Fáidh", status: "plan", blurb: "The seer: a v0 that returned a negative result and was shelved on the strength of it." },
       { name: "Legion", status: "plan", blurb: "Retired: closed out in September, never built." },
       { name: "park", status: "plan", blurb: "Paused — as the name insists." },
+      { name: "Lasc", status: "plan", blurb: "Switch: a local control panel for the house lights, to replace voice-assistant control. The first brief is written; nothing is built." },
     ],
   },
 ];
