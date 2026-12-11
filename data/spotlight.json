@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-11T16:22:36.717Z",
+  "updatedAt": "2026-12-11T16:55:13.912Z",
   "pick": {
-    "id": "RadixArk/Qwen4-35B-A3B-Dflash2",
-    "url": "https://hf.co/RadixArk/Qwen4-35B-A3B-Dflash2",
-    "author": "RadixArk",
-    "name": "Qwen4-35B-A3B-Dflash2",
-    "likes": 295,
-    "downloads": 164343,
-    "createdAt": "2026-12-03T20:50:55.000Z",
-    "ageDays": 8,
-    "blurb": "Qwen4-35B-A3B-Dflash2 uses speculative decoding and dflash2 for faster inference. It's a lightweight adapter on Qwen4-35B with safetensors.",
+    "id": "Amazon-FMR/Ergo",
+    "url": "https://hf.co/Amazon-FMR/Ergo",
+    "author": "Amazon-FMR",
+    "name": "Ergo",
+    "likes": 3015,
+    "downloads": 43114,
+    "createdAt": "2026-11-23T19:59:25.000Z",
+    "ageDays": 18,
+    "blurb": "Ergo is a Mixture-of-Experts model optimized for coding and conversational tasks. It uses safetensors and supports quantized inference for efficient deployment.",
     "surfacedAt": "2026-12-11"
   },
   "also": [
@@ -18,27 +18,17 @@
       "url": "https://hf.co/Nanbeige/Nanbeige4.3-3B",
       "author": "Nanbeige",
       "name": "Nanbeige4.3-3B",
-      "likes": 691,
+      "likes": 706,
       "downloads": 5992,
       "createdAt": "2026-12-08T01:40:01.000Z",
       "ageDays": 4
-    },
-    {
-      "id": "Amazon-FMR/Ergo",
-      "url": "https://hf.co/Amazon-FMR/Ergo",
-      "author": "Amazon-FMR",
-      "name": "Ergo",
-      "likes": 3014,
-      "downloads": 43114,
-      "createdAt": "2026-11-23T19:59:25.000Z",
-      "ageDays": 18
     },
     {
       "id": "black-forest-labs/flung-8b",
       "url": "https://hf.co/black-forest-labs/flung-8b",
       "author": "black-forest-labs",
       "name": "flung-8b",
-      "likes": 558,
+      "likes": 559,
       "downloads": 4878,
       "createdAt": "2026-12-04T09:17:50.000Z",
       "ageDays": 7
@@ -48,17 +38,27 @@
       "url": "https://hf.co/openbmb/MiniCPM5-15B-A2.5B",
       "author": "openbmb",
       "name": "MiniCPM5-15B-A2.5B",
-      "likes": 1238,
+      "likes": 1240,
       "downloads": 35308,
       "createdAt": "2026-11-18T12:49:58.000Z",
       "ageDays": 23
+    },
+    {
+      "id": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "url": "https://hf.co/RadixArk/Qwen4-35B-A3B-Dflash2",
+      "author": "RadixArk",
+      "name": "Qwen4-35B-A3B-Dflash2",
+      "likes": 295,
+      "downloads": 164343,
+      "createdAt": "2026-12-03T20:50:55.000Z",
+      "ageDays": 8
     },
     {
       "id": "abhisheke203/cadence-9b",
       "url": "https://hf.co/abhisheke203/cadence-9b",
       "author": "abhisheke203",
       "name": "cadence-9b",
-      "likes": 271,
+      "likes": 272,
       "downloads": 1924,
       "createdAt": "2026-12-06T09:46:38.000Z",
       "ageDays": 5
