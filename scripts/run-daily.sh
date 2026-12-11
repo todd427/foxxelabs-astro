@@ -50,7 +50,6 @@ RUN_AT_UTC_HOUR="${RUN_AT_UTC_HOUR:-07}"
 if [ "${FORCE_RUN:-0}" != "1" ]; then
   UTC_HOUR=$(date -u +%H)
   if [ "$UTC_HOUR" != "$RUN_AT_UTC_HOUR" ]; then
-    mkdir -p "$LOG_DIR"
     echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') — UTC hour is $UTC_HOUR, expected $RUN_AT_UTC_HOUR — skipping." \
       >> "$LOG_FILE"
     exit 0
