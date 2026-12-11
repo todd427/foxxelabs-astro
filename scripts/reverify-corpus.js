@@ -50,11 +50,6 @@ function unpublish(file) {
 }
 
 async function main() {
-  if (!process.env.MINIMAX_API_KEY) {
-    console.error('❌ MINIMAX_API_KEY not set — verification needs the live web.');
-    process.exit(1);
-  }
-
   // Group all claims by story once.
   const byStory = new Map();
   for (const c of loadClaims()) {

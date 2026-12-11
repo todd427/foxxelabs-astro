@@ -21,7 +21,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadCorpusWindow } from './dedupe.js';
-import { MODEL, makeClient, callWithRetry, extractJson } from './llm-client.js';
+import { makeClient, callWithRetry, extractJson, assertComplete } from './llm-client.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -99,11 +99,13 @@ frontier, return changed=false and leave the state alone.
 Return ONLY minified JSON:
 {"changed":true|false,"state":"2-3 sentence current state of the art for this axis","evidence":["story-slug",...],"reason":"one line: what moved"}`;
 
-  const response = await callWithRetry(() => client.messages.create({
-    model: MODEL,
-    max_tokens: 700,
+  const response = await callWithRetry(() => client.complete({
     messages: [{ role: 'user', content: prompt }],
+    maxTokens: 700,
+    temperature: 0.2,
+    jsonMode: true,
   }));
+  assertComplete(response, 'frontier reconcile');
   const parsed = extractJson(response);
   if (!parsed || parsed.changed !== true) return null;
 
@@ -124,7 +126,7 @@ async function reconcile(daysBack, dryRun) {
   console.log(`🛰️  Frontier reconcile: ${stories.length} deduped stories in ${daysBack}d, ${names.length} axes.`);
 
   if (dryRun) {
-    console.log('🔎 --dry-run: no API calls. Window stories:');
+    console.log('🔎 --dry-run: no model calls. Window stories:');
     stories.forEach((s) => console.log(`   • ${s.slug}`));
     console.log(`\nAxes (lastUpdated):`);
     names.forEach((n) => console.log(`   • ${n} — ${frontier.axes[n].lastUpdated || 'never'}`));

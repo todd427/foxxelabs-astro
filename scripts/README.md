@@ -1,6 +1,17 @@
 # Content Generation Scripts
 
-Automated content generation for Foxxe Labs using the MiniMax API.
+Automated content generation for Foxxe Labs. The pipeline runs entirely on
+**local models and local search** — there is no hosted API in it, no key to
+expire, and no per-token bill.
+
+| Piece | What it is | Where it runs |
+|---|---|---|
+| Model | vLLM serving Qwen3-8B under the name `gleas` | lily (`127.0.0.1:8000`) |
+| Search | SearXNG, self-hosted meta-search | daisy (`100.64.0.1:8899`) |
+| Job runner | `scripts/run-daily.sh`, driven by cron | lily |
+
+The two machines talk over Tailscale. Nothing is exposed to the internet and
+nothing needs credentials.
 
 ## Setup
 
@@ -9,67 +20,50 @@ Automated content generation for Foxxe Labs using the MiniMax API.
    npm install
    ```
 
-2. **Get your MiniMax API key:**
-   - Go to https://platform.minimax.io/
-   - Create an API key
-   - Keep it secret!
+2. **Point the scripts at the local services.** The defaults are already the
+   production setup, so on lily nothing needs setting:
 
-3. **Set environment variable:**
-   
-   **macOS/Linux:**
    ```bash
-   export MINIMAX_API_KEY="your-key-here"
-   ```
-   
-   **Or add to your shell profile** (~/.zshrc or ~/.bashrc):
-   ```bash
-   echo 'export MINIMAX_API_KEY="your-key-here"' >> ~/.zshrc
-   source ~/.zshrc
-   ```
-   
-   **Windows (PowerShell):**
-   ```powershell
-   $env:MINIMAX_API_KEY="your-key-here"
+   export LLM_BASE_URL="http://127.0.0.1:8000/v1"   # vLLM
+   export LLM_MODEL="gleas"
+   export SEARXNG_URL="http://100.64.0.1:8899"       # SearXNG on daisy
    ```
 
-4. **Check the key works** before running the pipeline:
+   From a machine that is not lily, the model is at
+   `http://100.64.0.5:8000/v1`.
+
+3. **Check the stack works** before running the pipeline:
    ```bash
    npm run check-llm
    ```
-   This makes one tiny call per model the pipeline uses and says plainly
-   what is wrong if the key is missing, expired or revoked. The scheduled
-   workflow runs the same check as its first step, so a dead key fails in
-   seconds with a readable message instead of twelve opaque topic errors.
+   It makes one tiny call to the model and one search, and says plainly what
+   is wrong if either is down. The cron job runs the same check as its first
+   step, so a dead service fails in seconds with a readable message instead
+   of twelve opaque topic errors.
 
-### Which models are used
+### Which model is used
 
-| Task | Model | Why |
-|---|---|---|
-| Search, verification, writing | `MiniMax-M3.1-Flash` | Fast and cheap for bulk work |
-| Claim extraction | `MiniMax-M4` | The accuracy gate — a mis-extracted claim becomes a fabricated fact |
+One model does every stage — search-query planning, claim extraction,
+verification, and writing. There is no flagship/cheap split any more; a
+single 8B model on the project's own GPUs is the whole budget.
 
-Override them with `MINIMAX_MODEL` / `MINIMAX_STRONG_MODEL`. The endpoint is
-overridable with `MINIMAX_BASE_URL` (default `https://api.minimax.io/anthropic`).
-
-MiniMax always reasons before answering, and those reasoning tokens count
-against `max_tokens` — which is why the token ceilings here are far higher
-than they were on the old Claude setup.
+```
+LLM_BASE_URL   default http://127.0.0.1:8000/v1
+LLM_MODEL      default gleas
+LLM_MAX_TOKENS default 4096   (the served context window is 16K)
+LLM_TIMEOUT_MS default 300000
+```
 
 ## Usage
 
 ### Generate News Posts
 
-Search for recent AI news and generate 1-3 posts:
+Search for recent AI news, fetch the articles, extract grounded claims,
+verify them against independent sources, and write:
 
 ```bash
 npm run generate-news
 ```
-
-This will:
-- Search configured topics (see `scripts/config.json`)
-- Generate posts with proper formatting
-- Save as **drafts** in `src/content/news/`
-- Include sources and citations
 
 ### Generate Resource Posts
 
@@ -79,146 +73,92 @@ Create an in-depth resource on a specific topic:
 npm run generate-resource "your topic here"
 ```
 
-Examples:
-```bash
-npm run generate-resource "AI model fine-tuning techniques"
-npm run generate-resource "Vector database comparison"
-npm run generate-resource "LLM evaluation metrics"
-```
+## How the pipeline works
 
-This will:
-- Search for current information on the topic
-- Generate a comprehensive guide (1500-2000 words)
-- Follow the Foxxe Labs resource structure
-- Save as **draft** in `src/content/resources/`
+The division of labour is the same as it was with the hosted provider's
+server-side search tool, but every piece now runs somewhere we control:
+
+1. **Plan** — the model proposes search queries for the topic.
+2. **Search** — SearXNG runs those queries and returns real results.
+3. **Fetch** — `scripts/webfetch.js` retrieves the article bodies locally.
+4. **Extract** — the model pulls at most 24 self-contained claims out of the
+   article text, each carrying the exact URL it came from.
+5. **Verify** — the model proposes corroboration queries, SearXNG runs them,
+   and candidates on the claim's own domain are removed before the model
+   judges. Claims that are neither primary-sourced nor corroborated are
+   dropped.
+6. **Write** — the post is rendered strictly from the surviving claims.
+7. **Gate** — the dedupe gate either folds the story into an existing
+   article's `updates:` timeline or writes a new file.
+
+Two rules that are easy to forget:
+
+- **A truncated answer is an error, not an empty result.** A response cut off
+  mid-answer parses as nothing, and "nothing" looks exactly like "no news
+  today". `assertComplete()` turns a cut-off answer into a loud failure.
+- **"official" means the source URL *is* the authoritative body.** A news
+  outlet quoting a vendor is never official. The prompt says so explicitly
+  because a small model over-applies the label otherwise.
 
 ## Configuration
 
-Edit `scripts/config.json` to customize:
+Edit `scripts/config.json` to customize the topics, the recency window and
+the writing style:
 
 ```json
 {
-  "topics": [
-    "AI security vulnerabilities",
-    "LLM model releases",
-    // Add your topics here
-  ],
-  "daysBack": 7,        // How far back to search
-  "maxPosts": 3,        // Max news posts per run
-  "style": {
-    "tone": "Professional but conversational",
-    "approach": "Practical and actionable"
-  }
+  "topics": ["AI security vulnerabilities", "LLM model releases"],
+  "daysBack": 7,
+  "maxPosts": 3,
+  "style": { "tone": "...", "approach": "..." }
 }
 ```
 
-## Workflow
+## Automation
 
-1. **Generate content:**
-   ```bash
-   npm run generate-news
-   # or
-   npm run generate-resource "topic"
-   ```
+The daily job runs on **lily** under cron, not on GitHub Actions. The
+workflows that used to do this were retired: leaving them scheduled would
+mean the job ran twice, and the Actions runner had no way to reach a model on
+the tailnet.
 
-2. **Review drafts:**
-   - Open `src/content/news/` or `src/content/resources/`
-   - Read the generated content
-   - Edit as needed (fix errors, add insights, adjust tone)
+```bash
+# /home/Projects/foxxelabs-astro/scripts/run-daily.sh
+0 7 * * * CRON_TZ=UTC /home/Projects/foxxelabs-astro/scripts/run-daily.sh
+```
 
-3. **Publish:**
-   - Change `draft: true` to `draft: false` in frontmatter
-   - Save the file
-   - Commit to git
-   - Deploy (Cloudflare Pages will auto-rebuild)
+`CRON_TZ=UTC` matters: lily is on `Europe/Dublin`, which is +0 in winter
+and +1 in summer. Without it the job would drift by an hour twice a year.
 
-## What Gets Generated
-
-### News Posts Include:
-- Title and description
-- Proper category and tags
-- Source attribution
-- Key developments
-- Industry context
-- Practical implications
-- Open questions
-
-### Resource Posts Include:
-- Comprehensive title and description
-- Category, tags, reading time
-- Further reading sources
-- Full structure:
-  - Why This Matters
-  - The Map (framework/taxonomy)
-  - Practical Uses
-  - Tradeoffs & Failure Modes
-  - What Changed Recently
-  - What to Watch Next
-  - Foxxe Take
-
-## Tips
-
-- **Run regularly:** `npm run generate-news` weekly to keep content fresh
-- **Review everything:** AI-generated content should always be reviewed
-- **Edit freely:** Add your voice, fix errors, expand sections
-- **Keep config updated:** Adjust topics in config.json as your focus shifts
-- **Batch generation:** Run multiple times if you need more content
-
-## Cost Estimates
-
-MiniMax M3.1-Flash for the bulk, M4 for claim extraction:
-- **News post:** dominated by the web_search calls plus one M4 extraction
-- **Resource post:** a single longer generation
-- **Daily run (12 topics):** one search + one extraction + one verification
-  + one write per topic
-
-The exact figure moves with MiniMax's current pricing — check
-https://platform.minimax.io/pricing. Each `web_search` server-tool call is
-billed separately from the model's own tokens.
+The script does the whole pipeline: preflight, generate, spotlight, commit,
+push — and writes to `~/.local/state/foxxelabs/daily.log`.
 
 ## Troubleshooting
 
-**"MINIMAX_API_KEY not set"**
-- Make sure you exported the environment variable
-- Check with: `echo $MINIMAX_API_KEY`
-- Run `npm run check-llm` to confirm the key is accepted
+**"model ... check failed"**
+- Is vLLM running on lily? `systemctl --user status vllm`
+- Is the URL right? `LLM_BASE_URL=http://127.0.0.1:8000/v1`
 
-**"401" / "token is required"**
-- The key is missing, revoked, or belongs to a different provider
-- `npm run check-llm` names the problem in one line
+**"search check failed"**
+- Is the SearXNG container up? `docker ps --filter name=searxng` (on daisy)
+- SearXNG's JSON output is off by default — the settings file at
+  `/home/todd/.config/garden/searxng-settings.yml` turns it on. Without it
+  the search returns HTML and every query looks empty.
+
+**"was cut off mid-answer (max_tokens reached)"**
+- The prompt plus the answer exceeded the ceiling. Raise `LLM_MAX_TOKENS`
+  (up to what the 16K context allows) or shorten the input.
 
 **"Failed to extract JSON"**
-- Usually means the model wrapped its JSON in prose, or answered without it
-- `extractJson()` in `scripts/llm-client.js` scans for balanced braces, so
-  this normally means there was no JSON object in the response at all
+- The model answered without JSON. `extractJson()` scans for balanced
+  braces, so this normally means there was no JSON object in the response at
+  all.
 
-**"File already exists"**
-- Script adds timestamp suffix to avoid overwrites
-- Review existing file before generating on same topic
+**"no independent candidates were found"**
+- Every corroboration search returned a result on the claim's own domain and
+  was filtered out. That is the gate working: the claim stays uncorroborated
+  and gets dropped.
 
-**Rate limits**
-- Script includes 1-second delay between requests
-- If you hit limits, wait a few minutes
-
-## Advanced: Automation
-
-Want to run this automatically? Options:
-
-1. **Cron job (macOS/Linux):**
-   ```bash
-   # Run every Monday at 9am
-   0 9 * * 1 cd /path/to/project && npm run generate-news
-   ```
-
-2. **GitHub Action:** (Not included yet)
-   - Can set up to run on schedule
-   - Creates PR with new content
-   - You review and merge
-
-3. **Manual is fine too!**
-   - Just run when you want new content
-   - Full control over timing
-
-## Questions?
-
-Check the main README.md or contact for help.
+**The run took too long**
+- The 8B model is the constraint. The claim cap (24) and the verifier's
+  search budget (6 queries) are what keep a 12-topic run inside its window;
+  raising either will raise the runtime.

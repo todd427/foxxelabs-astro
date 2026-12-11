@@ -2,10 +2,9 @@
 /**
  * webfetch.js — fetch an article body locally.
  *
- * This replaces Anthropic's `web_fetch_20250910` server tool. MiniMax ships
- * exactly one server tool (`web_search`) and has no fetch equivalent, so the
- * pipeline now retrieves article bodies in-process instead of asking a
- * provider to do it.
+ * This replaces the hosted provider's `web_fetch` server tool. With the
+ * pipeline running on local models there is no provider tool to call at all,
+ * so the pipeline retrieves article bodies in-process instead.
  *
  * Doing it locally is not just a workaround: it is a portability win. The old
  * code replayed provider-specific `web_fetch_tool_result` blocks back into
@@ -89,6 +88,54 @@ export function htmlToText(html) {
   return text.trim();
 }
 
+/**
+ * The document's publication date, as YYYY-MM-DD, or null.
+ *
+ * Looked for in the standard places a publisher puts it, most reliable
+ * first: the OpenGraph/article metadata, then JSON-LD, then a <time> element.
+ * The metadata is preferred over <time> because <time> is used for all sorts
+ * of things — "last updated", related-article dates, comment timestamps —
+ * and on a reference page the first <time> is often the most recent edit
+ * of a document that was first written years ago.
+ */
+export function extractPublishedAt(html) {
+  if (!html) return null;
+
+  const metaPatterns = [
+    /<meta[^>]+property=["']article:published_time["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']article:published_time["']/i,
+    /<meta[^>]+property=["']og:published_time["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+property=["']article:modified_time["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+itemprop=["']datePublished["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+name=["']date["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+name=["']publish-date["'][^>]+content=["']([^"']+)["']/i,
+  ];
+  for (const re of metaPatterns) {
+    const m = html.match(re);
+    if (m) {
+      const iso = (m[1].match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+      if (iso) return iso;
+    }
+  }
+
+  // JSON-LD datePublished.
+  const jsonLd = html.match(/"datePublished"\s*:\s*"([^"]+)"/i);
+  if (jsonLd) {
+    const iso = (jsonLd[1].match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+    if (iso) return iso;
+  }
+
+  // A <time> element that is explicitly marked as the publication date.
+  const labelled = html.match(/<time[^>]+datetime=["']([^"']+)["'][^>]*>/i);
+  if (labelled) {
+    const tag = html.match(/<time[^>]*>/i);
+    const iso = (labelled[1].match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+    if (iso && tag && /publish|posted|entry|date/i.test(tag[0])) return iso;
+  }
+
+  return null;
+}
+
 /** The best available human-readable title for a document. */
 export function extractTitle(html) {
   const og = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
@@ -110,7 +157,7 @@ export function extractTitle(html) {
  * snippet or drop the story.
  */
 export async function fetchArticle(url, { timeoutMs = DEFAULT_TIMEOUT_MS, maxChars = DEFAULT_MAX_CHARS } = {}) {
-  const result = { url, ok: false, status: 0, text: '', title: '', error: null };
+  const result = { url, ok: false, status: 0, text: '', title: '', publishedAt: null, error: null };
 
   let parsed;
   try {
@@ -151,6 +198,7 @@ export async function fetchArticle(url, { timeoutMs = DEFAULT_TIMEOUT_MS, maxCha
       result.text = body.slice(0, maxChars);
     } else if (contentType.includes('html') || contentType.includes('xml') || contentType === '') {
       result.title = extractTitle(body);
+      result.publishedAt = extractPublishedAt(body);
       result.text = htmlToText(body).slice(0, maxChars);
     } else {
       // Plain text, markdown, rss — use as-is.

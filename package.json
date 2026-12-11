@@ -23,7 +23,6 @@
     "frontier": "node scripts/frontier.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.32.0",
     "@astrojs/mdx": "^2.0.0",
     "@astrojs/react": "^4.4.2",
     "@astrojs/rss": "^4.0.0",

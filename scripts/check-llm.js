@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-llm.js — fail fast on a bad LLM credential.
+ * check-llm.js — fail fast on a broken local stack.
  *
  * The daily workflow ran red fifteen times in a row (2026-11-25 to 12-10)
  * because the provider secret had been revoked: every one of the twelve
@@ -8,58 +8,93 @@
  * said WHICH key was wrong or where to get a new one. You had to read the
  * raw failure to learn that a single secret had died.
  *
- * This makes two tiny calls before the pipeline starts — one per model the
- * pipeline uses. A bad or missing key costs a few seconds and a sentence
- * that says what to fix, instead of a full pipeline run that produces
- * nothing and looks like a content problem.
+ * The pipeline no longer has a secret. It has two LOCAL services — a vLLM
+ * server on lily and a SearXNG instance on daisy — and each can be down
+ * for its own reasons (a model still loading, a container restarted, a
+ * tailnet hiccup). This makes two tiny calls before the pipeline starts so
+ * a broken dependency costs a few seconds and a sentence that says what to
+ * fix, instead of a full pipeline run that produces nothing.
  */
-import { makeClient, callWithRetry, MODEL, STRONG_MODEL } from './llm-client.js';
+import { makeClient, callWithRetry, extractJson, assertComplete, MODEL, BASE_URL } from './llm-client.js';
+import { search, SEARXNG_URL } from './search.js';
 
-async function ping(client, model) {
-  const response = await callWithRetry(() => client.messages.create({
-    model,
-    max_tokens: 64,
+async function pingModel() {
+  const client = makeClient();
+  const response = await callWithRetry(() => client.complete({
     messages: [{ role: 'user', content: 'Reply with exactly: OK' }],
+    maxTokens: 32,
+    temperature: 0,
+    jsonMode: false,
   }));
+  assertComplete(response, 'model preflight');
+  return (response.text || '').trim();
+}
 
-  const text = (response.content || [])
-    .filter((b) => b.type === 'text')
-    .map((b) => b.text)
-    .join('')
-    .trim();
-
-  if (response.stop_reason === 'max_tokens' && !text) {
-    throw new Error(`${model} returned no text (stop_reason: max_tokens)`);
+/**
+ * The pipeline asks the model for JSON on every stage, so a server that
+ * answers prose but not JSON would pass a plain ping and then fail twelve
+ * topics in a row. Check the actual shape.
+ */
+async function pingJson() {
+  const client = makeClient();
+  const response = await callWithRetry(() => client.complete({
+    messages: [{ role: 'user', content: 'Reply with exactly this JSON object and nothing else: {"ok":true}' }],
+    maxTokens: 64,
+    temperature: 0,
+    jsonMode: true,
+  }));
+  assertComplete(response, 'JSON preflight');
+  const parsed = extractJson(response, 'ok');
+  if (!parsed || parsed.ok !== true) {
+    throw new Error('the model did not return the requested JSON object');
   }
-  return text;
 }
 
 async function main() {
-  if (!process.env.MINIMAX_API_KEY) {
-    console.error('❌ MINIMAX_API_KEY is not set.');
-    console.error('   Add it as a repository secret:');
-    console.error('     gh secret set MINIMAX_API_KEY --repo todd427/foxxelabs-astro');
-    console.error('   or locally: export MINIMAX_API_KEY="..."');
+  let failed = false;
+
+  console.log('🔎 Preflight — local stack\n');
+
+  // ── The model ──
+  try {
+    const text = await pingModel();
+    console.log(`✅ model "${MODEL}" reachable at ${BASE_URL} — responded "${text || '(no text)'}".`);
+  } catch (error) {
+    failed = true;
+    console.error(`❌ model "${MODEL}" check failed: ${error.message}`);
+    console.error(`   Is vLLM running?  systemctl --user status vllm  (on lily)`);
+    console.error(`   Is the URL right?  LLM_BASE_URL=${BASE_URL}`);
+  }
+
+  try {
+    await pingJson();
+    console.log('✅ model returns valid JSON (the shape every pipeline stage needs).');
+  } catch (error) {
+    failed = true;
+    console.error(`❌ JSON preflight failed: ${error.message}`);
+  }
+
+  // ── Search ──
+  try {
+    const results = await search('AI research announcement', { limit: 3 });
+    if (!results.length) throw new Error('the search returned no usable results');
+    console.log(`✅ search reachable at ${SEARXNG_URL} — ${results.length} result(s).`);
+    for (const r of results) console.log(`     • ${r.title}`);
+  } catch (error) {
+    failed = true;
+    console.error(`❌ search check failed: ${error.message}`);
+    console.error(`   Is SearXNG up?  docker ps --filter name=searxng  (on daisy)`);
+    console.error(`   Is the URL right?  SEARXNG_URL=${SEARXNG_URL}`);
+  }
+
+  if (failed) {
+    console.error('\n❌ Preflight failed. Fix the service above before running the pipeline.');
     process.exit(1);
   }
-
-  const client = makeClient();
-  const models = [...new Set([MODEL, STRONG_MODEL])];
-
-  for (const model of models) {
-    try {
-      const text = await ping(client, model);
-      console.log(`✅ ${model} reachable — responded "${text || '(no text)'}".`);
-    } catch (error) {
-      console.error(`❌ ${model} check failed: ${error.message}`);
-      console.error('   Check that MINIMAX_API_KEY is a current, valid MiniMax API key');
-      console.error('   and that the account can reach the models the pipeline uses.');
-      process.exit(1);
-    }
-  }
+  console.log('\n✅ Local stack is ready.');
 }
 
 main().catch((error) => {
-  console.error('❌ LLM preflight failed:', error.message);
+  console.error('❌ Preflight failed:', error.message);
   process.exit(1);
 });

@@ -20,7 +20,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getCandidates, fetchModel } from './hf-models.js';
-import { MODEL, makeClient, callWithRetry, extractJson } from './llm-client.js';
+import { makeClient, callWithRetry, extractJson, assertComplete } from './llm-client.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SPOTLIGHT_PATH = path.join(__dirname, '..', 'data', 'spotlight.json');
@@ -85,11 +85,13 @@ the model's age and the pick date itself.
 Return ONLY minified JSON:
 {"changed":true|false,"id":"author/name","blurb":"two sentences","reason":"one line: why"}`;
 
-  const response = await callWithRetry(() => client.messages.create({
-    model: MODEL,
-    max_tokens: 500,
+  const response = await callWithRetry(() => client.complete({
     messages: [{ role: 'user', content: prompt }],
+    maxTokens: 500,
+    temperature: 0.3,
+    jsonMode: true,
   }));
+  assertComplete(response, 'spotlight pick');
   return extractJson(response);
 }
 
@@ -101,7 +103,7 @@ async function reconcile(dryRun) {
   console.log(`\ud83d\udd26 Spotlight reconcile: ${candidates.length} candidates (top ${POOL}). Current: ${current?.id ?? '(none)'}`);
 
   if (dryRun) {
-    console.log('\ud83d\udd0e --dry-run: no API calls. Candidates:');
+    console.log('\ud83d\udd0e --dry-run: no model calls. Candidates:');
     candidates.forEach((c, i) => console.log(`   ${i + 1}. ${c.id}  \u2665${c.likes}`));
     return;
   }

@@ -11,11 +11,11 @@ import {
   foldIncomingClaims, raiseConfidence, claimId,
 } from './claims.js';
 import {
-  MODEL, STRONG_MODEL, MAX_TOKENS, STRONG_MAX_TOKENS, WEB_SEARCH_TOOL,
-  makeClient, callWithRetry, extractJson, assertComplete,
-  collectSearchResults,
+  MODEL, MAX_TOKENS, makeClient, callWithRetry, extractJson, assertComplete,
 } from './llm-client.js';
 import { fetchArticle } from './webfetch.js';
+import { freshDaysFor, isFresh, resolveSourceDate, urlDate } from './recency.js';
+import { searchAll, SEARXNG_URL } from './search.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -74,11 +74,78 @@ function getSourcesForTopic(topic) {
   return [...new Set(relevant)];
 }
 
-// MiniMax pauses a search turn and continues it on the next request, and
-// left to itself it fans out to eight-plus searches. Cap the fan-out, then
-// follow the pause until the model stops asking.
-const SEARCH_MAX_USES = 4;
-const SEARCH_CONTINUATIONS = 6;
+// Search is ours now, not the provider's. The model no longer holds a
+// server-side search tool; it proposes queries, and SearXNG runs them.
+// Two steps, both local: the model decides WHAT to look for, the search
+// engine decides what exists.
+const SEARCH_QUERIES = 4;         // queries per topic
+const SEARCH_RESULTS = 14;        // results kept per topic
+const VERIFY_QUERIES = 6;         // corroboration searches per article
+
+// How far back a source may be dated and still count as news. See
+// scripts/recency.js — the short version is that the search engine answers
+// the QUERY, not the intent, and "the AI Act high-level summary" is a
+// perfect answer to "EU AI Act enforcement" and not a news story at all.
+const FRESH_DAYS_LIMIT = freshDaysFor(intervalArg);
+
+/**
+ * Is this story actually news?
+ *
+ * Decided from the cited source's own publication date. When the source
+ * carries no date at all, the story has to earn it from its claims: a piece
+ * about something that just happened can be undated and still be news, but
+ * an undated reference page whose claims all describe the past is not.
+ *
+ * The default is "not news". A stale story published with today's date is a
+ * credibility bug; a missed story is one absent article, and the corpus
+ * already has a thousand of those to get by without.
+ */
+function judgeFreshness(sourceUrl, claims, sourceDates) {
+  const resolved = resolveSourceDate({
+    publishedAt: sourceDates?.get(sourceUrl)?.publishedAt ?? null,
+    url: sourceUrl,
+  });
+
+  if (resolved.date) {
+    return isFresh(resolved.date, FRESH_DAYS_LIMIT)
+      ? { fresh: true, reason: `source dated ${resolved.date} (from the ${resolved.source})` }
+      : { fresh: false, reason: `source dated ${resolved.date} (from the ${resolved.source}), outside the ${FRESH_DAYS_LIMIT}-day window` };
+  }
+
+  const dated = (claims || []).map((c) => c.event_date).filter(Boolean);
+  if (!dated.length) {
+    return { fresh: false, reason: 'the source carries no publication date and none of its claims is dated' };
+  }
+  const fresh = dated.filter((d) => isFresh(d, FRESH_DAYS_LIMIT));
+  if (fresh.length) return { fresh: true, reason: `claim dated ${fresh[0]}` };
+  return { fresh: false, reason: `the source carries no publication date and its claims date from ${dated[0]}, outside the ${FRESH_DAYS_LIMIT}-day window` };
+}
+
+/**
+ * Ask the model what to look for.
+ *
+ * The model used to hold a server-side search tool and decide for itself
+ * what to query. It cannot now — the search is ours — so it does the half
+ * of the job that is a matter of judgement (which events, which bodies,
+ * which sources) and SearXNG does the other half (what actually exists).
+ */
+async function proposeQueries(prompt, limit) {
+  const response = await callWithRetry(() => getClient().complete({
+    messages: [{ role: 'user', content: prompt }],
+    maxTokens: 512,
+    temperature: 0.3,
+    jsonMode: true,
+  }));
+  assertComplete(response, 'query proposal');
+
+  const parsed = extractJson(response, 'queries');
+  const list = Array.isArray(parsed?.queries) ? parsed.queries : [];
+  const clean = list
+    .map((q) => String(q || '').trim())
+    .filter((q) => q.length > 3 && q.length < 200)
+    .slice(0, limit);
+  return [...new Set(clean)];
+}
 
 async function searchForContent(topic, daysBack) {
   beginStage();
@@ -92,39 +159,37 @@ async function searchForContent(topic, daysBack) {
 
   const topicSources = getSourcesForTopic(topic);
   const sourcesHint = topicSources.length
-    ? `Prioritise results from these sources where available: ${topicSources.join(', ')}. `
+    ? `Prefer these sources where they cover the topic: ${topicSources.join(', ')}.`
     : '';
 
-  const searchPrompt = `Search for recent developments on: ${searchQuery}. Find credible, significant news from the past ${windowPhrase}. Focus on substantive developments, not hype. ${sourcesHint}Include any relevant Irish or European angle if present.`;
+  const queryPrompt = `You plan web searches for a news pipeline that publishes AI and technology news.
 
-  const tools = [{ ...WEB_SEARCH_TOOL, max_uses: SEARCH_MAX_USES }];
-  let messages = [{ role: 'user', content: searchPrompt }];
+TOPIC: ${searchQuery}
+RECENCY: the past ${windowPhrase}
 
-  let response = await callWithRetry(() => getClient().messages.create({
-    model: MODEL,
-    max_tokens: MAX_TOKENS,
-    tools,
-    messages,
-  }));
+Give up to ${SEARCH_QUERIES} web search queries that would surface specific, substantive news articles about this topic. Not explainers of background, not opinion pieces, not listicles, not tutorials.
 
-  // Results arrive across every pause round, not just the last one — the
-  // earlier rounds live in the replayed history.
-  const results = collectSearchResults(response);
+Each query should name something concrete that might have been announced: a product, a company, a report, a bill, a benchmark, a date. A query that names an event is worth ten that name a category.
 
-  let guard = 0;
-  while (response.stop_reason === 'pause_turn' && guard++ < SEARCH_CONTINUATIONS) {
-    messages = [...messages, { role: 'assistant', content: response.content }];
-    response = await callWithRetry(() => getClient().messages.create({
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      tools,
-      messages,
-    }));
-    collectSearchResults(response, results);
-  }
+Consider that these may have happened: a launch, a rule taking effect, a study being published, a funding round, an outage, a paper being released, a company changing its policy.
+${sourcesHint}
 
-  console.log(`   ${results.size} search result(s) in ${stageTime()}.`);
-  return { results, searchPrompt };
+OUTPUT JSON only, no prose:
+{"queries": ["...", "..."]}
+`;
+
+  const queries = await proposeQueries(queryPrompt, SEARCH_QUERIES);
+
+  // If the model returned nothing usable, fall back to the topic itself:
+  // a thin topic is still worth one query.
+  const toRun = queries.length ? queries : [searchQuery];
+
+  const results = await searchAll(toRun, { limit: SEARCH_RESULTS, perQuery: 8 });
+
+  console.log(`   ${toRun.length} quer(y/ies), ${results.length} result(s) in ${stageTime()}.`);
+  if (queries.length === 0) console.warn('   ⚠️  model proposed no queries; fell back to the topic.');
+
+  return { results, queries: toRun };
 }
 
 // ── Step 2: fetch-then-extract claims ────────────────────────────────────────
@@ -134,16 +199,13 @@ async function searchForContent(topic, daysBack) {
 // grounded claims-with-URLs from the FULL text. The writer then renders from the
 // claims — structure follows claim count, not a fixed template.
 //
-// The fetch is LOCAL (scripts/webfetch.js), not a provider server tool. MiniMax
-// ships web_search only — there is no web_fetch equivalent — and fetching
-// in-process removes the provider-specific content blocks that used to be
-// replayed back into the conversation. The grounding decision (fetched vs
-// snippet) is now made here rather than inferred from a provider's block types.
+// The fetch is LOCAL (scripts/webfetch.js). There is no provider to ask for
+// article bodies any more, so the pipeline retrieves them in-process — and the
+// grounding decision (fetched vs snippet) is made here rather than inferred
+// from a provider's block types.
 //
 // Extraction is the accuracy-critical step — claim fidelity sets the ceiling for
-// everything downstream — so it runs on the strong model (MiniMax-M4) while
-// search, verification and writing stay on the cheap one (MiniMax-M3.1-Flash).
-const EXTRACT_MODEL = STRONG_MODEL;
+// everything downstream — so it gets the most generous token budget we have.
 const MAX_FETCH_URLS = 2;          // use the top 1-2 articles, not everything
 const MAX_FETCH_CANDIDATES = 6;    // URLs worth trying before settling for 2
 const MIN_ARTICLE_CHARS = 400;     // below this it is a stub, not an article
@@ -157,13 +219,6 @@ const MIN_ARTICLE_CHARS = 400;     // below this it is a stub, not an article
 // almost nothing. Twenty-four is the working size: enough for a
 // well-structured article, small enough that each claim gets searched for.
 const MAX_CLAIMS = 24;
-
-// If the flagship stalls on one topic it will stall on all twelve — the
-// timeout is a property of the endpoint, not of the topic. Remember that for
-// the rest of the run so a slow M4 costs its timeout ONCE, not once per
-// topic. The cheap model is a perfectly good extractor; the flagship is a
-// preference, not a requirement.
-let strongModelUsable = true;
 
 /** Render one source block for the extraction prompt. */
 function sourceBlock(src, index) {
@@ -192,7 +247,10 @@ Rules:
 ${grounding === 'snippet'
   ? '- These are search snippets, not full articles. Extract only what is explicitly written there, and keep the claims narrow.'
   : '- These are full article bodies. Extract the specific, checkable facts.'}
-- confidence: "official" if the source IS the announcing body; "corroborated" if the source itself cites a second, independent source; otherwise "single-source".
+- confidence — read this carefully:
+  - "official" ONLY if the source URL is the authoritative body ITSELF making the announcement (europa.eu for an EU law, a company's own blog for its own product, the researcher's own paper). A news outlet, newsletter, law-firm summary, explainer site or commentary blog is NEVER official, no matter how precisely it quotes the original.
+  - "corroborated" only if the source text itself cites a second, independent source for that fact.
+  - "single-source" is the default for everything else.
 
 OUTPUT JSON only, no prose:
 {
@@ -210,14 +268,24 @@ OUTPUT JSON only, no prose:
 }`;
 }
 
-async function fetchAndExtractClaims(search, topic) {
+async function fetchAndExtractClaims(searchResult, topic) {
   beginStage();
   console.log(`📄 Fetching sources and extracting claims...`);
-  const { results } = search;
+  const { results } = searchResult;
 
   // Try the most promising URLs first. A result whose search snippet carries
   // real text is usually the article itself rather than a publisher homepage.
-  const candidates = [...results.values()].slice(0, MAX_FETCH_CANDIDATES);
+  //
+  // Results whose URL carries a publication date outside the window are
+  // dropped before we spend a fetch on them. Most news sites put the date in
+  // the permalink, so this catches old articles cheaply — and an undated URL
+  // is left in, to be judged on its page metadata later.
+  const candidates = results
+    .filter((r) => {
+      const d = urlDate(r.url);
+      return !d || isFresh(d, FRESH_DAYS_LIMIT);
+    })
+    .slice(0, MAX_FETCH_CANDIDATES);
   if (!candidates.length) {
     console.log('   no search results to fetch.');
     return { claims: [], grounding: 'snippet' };
@@ -245,33 +313,20 @@ async function fetchAndExtractClaims(search, topic) {
         url: c.url, title: c.title, body: c.content, snippet: true,
       }));
 
+  // Each source's own publication date, for the freshness gate downstream.
+  const sourceDates = new Map();
+  for (const f of usable) sourceDates.set(f.url, { publishedAt: f.publishedAt });
+
   const extractPrompt = buildExtractPrompt(sources, grounding);
   console.log(`   extracting from ${sources.length} source(s), ${extractPrompt.length} chars…`);
 
-  const useStrong = strongModelUsable && EXTRACT_MODEL !== MODEL;
-  let response;
-  try {
-    response = await callWithRetry(() => getClient().messages.create({
-      model: useStrong ? EXTRACT_MODEL : MODEL,
-      max_tokens: useStrong ? STRONG_MAX_TOKENS : MAX_TOKENS,
-      messages: [{ role: 'user', content: extractPrompt }],
-    }));
-    assertComplete(response, `${useStrong ? EXTRACT_MODEL : MODEL} extraction`);
-  } catch (error) {
-    // The flagship is the accuracy gate, but it must not become a single
-    // point of failure for the daily run: one stalled or unavailable M4 call
-    // would otherwise take the whole topic — and its article — with it.
-    // Fall back to the cheap model rather than publishing nothing.
-    if (!useStrong) throw error;
-    console.warn(`   ⚠️  ${EXTRACT_MODEL} extraction failed (${error.message}) — retrying on ${MODEL} for the rest of this run.`);
-    strongModelUsable = false;
-    response = await callWithRetry(() => getClient().messages.create({
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      messages: [{ role: 'user', content: extractPrompt }],
-    }));
-    assertComplete(response, `${MODEL} extraction`);
-  }
+  const response = await callWithRetry(() => getClient().complete({
+    messages: [{ role: 'user', content: extractPrompt }],
+    maxTokens: MAX_TOKENS,
+    temperature: 0.2,
+    jsonMode: true,
+  }));
+  assertComplete(response, 'claim extraction');
 
   const parsed = extractJson(response, 'claims');
   const all = Array.isArray(parsed?.claims) ? parsed.claims : [];
@@ -287,7 +342,7 @@ async function fetchAndExtractClaims(search, topic) {
 
   // A claim's source must resolve to a URL we actually fetched or the search
   // returned; with exactly one source we can attribute an unlabelled claim.
-  const validUrls = new Set([...results.keys(), ...usable.map((f) => f.url)]);
+  const validUrls = new Set([...results.map((r) => r.url), ...usable.map((f) => f.url)]);
   const fallbackUrl = sources.length === 1 ? sources[0].url : null;
   const observedDate = new Date().toISOString().split('T')[0];
   const claims = raw
@@ -298,7 +353,7 @@ async function fetchAndExtractClaims(search, topic) {
     (errCodes.length ? ` (errors: ${[...new Set(errCodes)].join(', ')})` : '') +
     ` → ${claims.length} claim(s) [${grounding}] in ${stageTime()}.`);
 
-  return { claims, grounding };
+  return { claims, grounding, sourceDates };
 }
 
 // ── Step 2.5: independent verification ───────────────────────────────────────
@@ -306,13 +361,12 @@ async function fetchAndExtractClaims(search, topic) {
 // telling the truth. The "Gemini 2.0 = 10M tokens / Claude 3.7" fabrication
 // entered exactly here: a junk newsletter STATED those falsehoods and the
 // extractor faithfully captured them, so they passed the URL-grounding gate
-// identically to a fact from anthropic.com. This pass re-searches each claim for
-// INDEPENDENT corroboration on a different domain and drops anything that is
-// neither primary-sourced nor independently confirmed. It is deliberately
-// conservative: when in doubt, drop — a missing article beats a false one.
-const VERIFY_MODEL = MODEL;        // search-and-judge task; the cheap model is sufficient
-const VERIFY_MAX_SEARCHES = 6;     // bound the web_search fan-out per article
-const VERIFY_CONTINUATIONS = 6;    // MiniMax pauses mid-search; follow it to the end
+// identically to a fact from a vendor's own newsroom. This pass re-searches
+// each claim for INDEPENDENT corroboration on a different domain and drops
+// anything that is neither primary-sourced nor independently confirmed. It is
+// deliberately conservative: when in doubt, drop — a missing article beats a
+// false one.
+const VERIFY_MODEL = MODEL;        // one local model does everything now
 
 function hostOf(u) {
   try { return new URL(u).host.replace(/^www\./, ''); } catch { return ''; }
@@ -331,24 +385,67 @@ export async function verifyClaims(claims, topic) {
     claim_type: c.claim_type,
   }));
 
+  // ── Step 1: decide what to look for ──
+  // The model used to hold a search tool and do this itself. It cannot now,
+  // so it does the part that is judgement (which claims are worth checking
+  // and how to phrase the lookup) and the search engine does the rest.
+  const queryPrompt = `You plan corroboration searches for a fact-checking desk.
+
+CLAIMS (each with the domain it came from):
+${JSON.stringify(review, null, 2)}
+
+Give up to ${VERIFY_QUERIES} web search queries that would find INDEPENDENT corroboration — a credible source on a DIFFERENT domain than the original — for the claims above.
+
+Rules:
+- One query per claim you most want corroborated; cover the most checkable facts first (figures, dates, named announcements).
+- A query should name the specific fact, not the topic: "EU AI Act fine 3% global turnover" beats "EU AI Act".
+- Do NOT include the original domain in the query — you are looking for a DIFFERENT source.
+
+OUTPUT JSON only, no prose:
+{"queries": ["...", "..."]}`;
+
+  const queries = await proposeQueries(queryPrompt, VERIFY_QUERIES);
+  const toRun = queries.length
+    ? queries
+    : review.slice(0, 3).map((c) => c.statement);
+
+  // ── Step 2: search ──
+  const candidates = await searchAll(toRun, { limit: 24, perQuery: 8 });
+
+  // A source is not independent if it is the one the claim came from. Those
+  // are dropped before the model sees them: showing a judge its own source
+  // and asking it to ignore it is a weaker guarantee than removing it.
+  const sourceDomains = new Set(review.map((r) => r.source_domain).filter(Boolean));
+  const independent = candidates.filter((c) => !sourceDomains.has(hostOf(c.url)));
+
+  console.log(`   ${toRun.length} corroboration quer(y/ies), ${independent.length} independent candidate(s) in ${stageTime()}.`);
+
+  // ── Step 3: judge ──
+  const candidateBlock = independent.length
+    ? independent.map((c, i) => `[${i}] ${hostOf(c.url)} — ${c.title}\n    ${c.url}\n    ${String(c.content).slice(0, 300)}`).join('\n')
+    : '(no independent candidates were found — every claim below that has no primary source is uncorroborated)';
+
   const verifyPrompt = `You are a fact-checking editor deciding which claims are safe to publish. Below are claims extracted from a single source article, each with an index, the statement, and the domain it came from.
 
 CLAIMS:
 ${JSON.stringify(review, null, 2)}
 
-For EACH claim, use the web_search tool to look for INDEPENDENT corroboration — a credible source on a DIFFERENT domain than the original that states the same fact — then classify it:
+CANDIDATE CORROBORATION FOUND BY WEB SEARCH (independent sources — each on a different domain from the original):
+${candidateBlock}
 
-- "primary": the ORIGINAL source is itself the authoritative body for this fact — a company announcing its own product on its own site, a regulator stating its own regulation, researchers describing their own paper, or an established first-hand news outlet reporting it directly. A marketing blog, newsletter, SEO/aggregator site, or "AI tools" listicle is NEVER primary.
-- "corroborated": at least one credible, INDEPENDENT source (different organisation AND domain) states the same fact.
-- "uncorroborated": you could not find independent confirmation and the original source is not authoritative for this claim.
-- "contradicted": a credible independent source conflicts with the claim — a wrong figure, a product/version that does not exist, a wrong date.
+For EACH claim, classify it:
+
+- "primary": the ORIGINAL source is itself the authoritative body for this fact — a company announcing its own product on its own site, a regulator stating its own regulation, researchers describing their own paper. A marketing blog, newsletter, SEO/aggregator site, or "AI tools" listicle is NEVER primary.
+- "corroborated": at least one candidate ABOVE states the same fact. Give that candidate's URL as corroborating_url.
+- "uncorroborated": no candidate states the fact and the original source is not authoritative for this claim.
+- "contradicted": a candidate conflicts with the claim — a wrong figure, a product/version that does not exist, a wrong date.
 
 For any "contradicted" verdict, also rate its severity:
 - "substantive": the contradiction guts the claim — a core fact is false, a named product/event/entity does not exist, or a headline statistic is materially wrong (off by more than a rounding error).
 - "minor": the claim is essentially right but a detail is off — a date wrong by a day or two, a name/version imprecision, a figure off by a small margin, or two sources mildly disagreeing.
 For any non-contradicted verdict, severity is null.
 
-Be strict. Hallucinated specifics — a model version no primary source confirms, a capability or statistic no one else reports — must be "uncorroborated" or "contradicted". When genuinely uncertain, choose "uncorroborated", never "primary".
+Be strict. Hallucinated specifics — a model version no primary source confirms, a capability or statistic no one else reports — must be "uncorroborated" or "contradicted". When genuinely uncertain, choose "uncorroborated", never "primary". A candidate only corroborates a claim if it states THE SAME FACT, not a neighbouring one.
 
 OUTPUT JSON only, no prose:
 {
@@ -357,19 +454,13 @@ OUTPUT JSON only, no prose:
   ]
 }`;
 
-  const tools = [{ ...WEB_SEARCH_TOOL, max_uses: VERIFY_MAX_SEARCHES }];
-  let messages = [{ role: 'user', content: verifyPrompt }];
-
-  let response = await callWithRetry(() => getClient().messages.create({
-    model: VERIFY_MODEL, max_tokens: MAX_TOKENS, tools, messages,
+  const response = await callWithRetry(() => getClient().complete({
+    messages: [{ role: 'user', content: verifyPrompt }],
+    maxTokens: MAX_TOKENS,
+    temperature: 0.2,
+    jsonMode: true,
   }));
-  let guard = 0;
-  while (response.stop_reason === 'pause_turn' && guard++ < VERIFY_CONTINUATIONS) {
-    messages = [...messages, { role: 'assistant', content: response.content }];
-    response = await callWithRetry(() => getClient().messages.create({
-      model: VERIFY_MODEL, max_tokens: MAX_TOKENS, tools, messages,
-    }));
-  }
+  assertComplete(response, 'verification');
 
   const verdicts = extractJson(response, 'verdicts')?.verdicts ?? null;
 
@@ -481,10 +572,11 @@ OUTPUT FORMAT (JSON only, no other text):
   "content": "Full markdown content"
 }`;
 
-  const response = await callWithRetry(() => getClient().messages.create({
-    model: MODEL,
-    max_tokens: MAX_TOKENS,
+  const response = await callWithRetry(() => getClient().complete({
     messages: [{ role: 'user', content: prompt }],
+    maxTokens: MAX_TOKENS,
+    temperature: 0.4,
+    jsonMode: true,
   }));
   assertComplete(response, 'post rendering');
 
@@ -547,26 +639,35 @@ Output as JSON:
   "content": "Full markdown content"
 }`;
 
-  const tools = [{ ...WEB_SEARCH_TOOL, max_uses: SEARCH_MAX_USES }];
-  let messages = [{ role: 'user', content: prompt }];
+  // A resource post is grounded in reading, so it needs sources before it
+  // can be written. The model proposes the queries; SearXNG runs them; the
+  // results go into the prompt as the material to write from.
+  const queryPrompt = `You plan web searches for a guide that will be published by Foxxe Labs.
 
-  let response = await callWithRetry(() => getClient().messages.create({
-    model: MODEL,
-    max_tokens: MAX_TOKENS,
-    tools,
-    messages,
+TOPIC: ${topic}
+
+Give up to ${SEARCH_QUERIES} web search queries that would surface authoritative, substantive sources for a guide on that topic. Prefer primary sources, official documentation, research papers and in-depth reporting over listicles and SEO pages.
+${sourcesNote}
+
+OUTPUT JSON only, no prose:
+{"queries": ["...", "..."]}
+`;
+
+  const queries = await proposeQueries(queryPrompt, SEARCH_QUERIES);
+  const toRun = queries.length ? queries : [topic];
+
+  const results = await searchAll(toRun, { limit: 12, perQuery: 6 });
+  const sourcesBlock = results.length
+    ? results.map((r) => `- ${r.title}\n  ${r.url}\n  ${String(r.content || '').slice(0, 300)}`).join('\n')
+    : '(no search results were found)';
+
+  const response = await callWithRetry(() => getClient().complete({
+    messages: [{ role: 'user', content: `${prompt}\n\nSEARCH RESULTS:\n${sourcesBlock}` }],
+    maxTokens: MAX_TOKENS,
+    temperature: 0.4,
+    jsonMode: true,
   }));
-
-  let guard = 0;
-  while (response.stop_reason === 'pause_turn' && guard++ < SEARCH_CONTINUATIONS) {
-    messages = [...messages, { role: 'assistant', content: response.content }];
-    response = await callWithRetry(() => getClient().messages.create({
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      tools,
-      messages,
-    }));
-  }
+  assertComplete(response, 'resource rendering');
 
   const post = extractJson(response, 'title');
   if (!post) throw new Error('Failed to extract JSON from response');
@@ -648,7 +749,7 @@ tags: [${postData.tags.map(t => `"${t}"`).join(', ')}]`;
 
 async function main() {
   console.log('🚀 Foxxe Labs Content Generator\n');
-  console.log(`🤖 Model: ${MODEL} (search/write) · ${STRONG_MODEL} (claim extraction)\n`);
+  console.log(`🤖 Model: ${MODEL} (local vLLM) · 🔎 Search: ${SEARXNG_URL}\n`);
 
   if (contentType === 'resource') {
     const topic = specificTopic || 'AI security best practices';
@@ -698,7 +799,7 @@ async function main() {
         const searchResults = await searchForContent(topic, daysBack);
 
         // Capture deep: fetch the real article(s) and extract grounded claims.
-        const { claims: rawClaims } = await fetchAndExtractClaims(searchResults, topic);
+        const { claims: rawClaims, sourceDates } = await fetchAndExtractClaims(searchResults, topic);
         if (!rawClaims.length) {
           // Novelty-by-construction: no grounded claims → no article. This is the
           // structural cure for "no major releases" filler — we render only when
@@ -718,6 +819,16 @@ async function main() {
 
         // Render from verified capture.
         const postData = await generateNewsPost(claims, topic);
+
+        // Freshness gate, run on the source the post actually cites — the
+        // model chooses which claim leads, so that is the source the reader
+        // will be sent to.
+        const freshness = judgeFreshness(postData.sourceUrl, claims, sourceDates);
+        if (!freshness.fresh) {
+          console.log(`↳ Skipping "${postData.title}" — ${freshness.reason}.`);
+          continue;
+        }
+        console.log(`   freshness ok — ${freshness.reason}.`);
 
         const candidate = makeStory({
           title:       postData.title,

@@ -5,7 +5,7 @@ A static site built with Astro for publishing in-depth resources and curated new
 ## Features
 
 - 📝 **Content Collections**: Structured resources and news with full frontmatter validation
-- 🤖 **Automated Content Generation**: AI-powered content creation using Claude API (NEW!)
+- 🤖 **Automated Content Generation**: AI-powered content creation, running on local models (NEW!)
 - 🏷️ **Taxonomy**: Categories and tags with automatic index pages
 - 🎨 **Distinctive Design**: Custom dark theme with Crimson Pro + IBM Plex Mono
 - 🖼️ **Hero Images**: First-class image support with consistent styling
@@ -39,25 +39,22 @@ npm run preview
 
 ## 🤖 Automated Content Generation
 
-Generate AI-powered content using the MiniMax API. Perfect for keeping your site updated with minimal effort!
+Generate AI-powered content using **local models and local search** — no
+hosted API, no API key, nothing to expire. The model is a vLLM server
+running on one of the project's own machines; the search is a self-hosted
+SearXNG instance. Perfect for keeping your site updated with minimal effort!
 
 ### Setup
 
-1. **Get API Key:**
-   - Visit https://platform.minimax.io/
-   - Create an API key
-
-2. **Set Environment Variable:**
+1. **Point the scripts at the local services** (the defaults are already the
+   production setup):
    ```bash
-   export MINIMAX_API_KEY="your-key-here"
-   ```
-   
-   Or add to your shell profile (~/.zshrc or ~/.bashrc):
-   ```bash
-   echo 'export MINIMAX_API_KEY="your-key-here"' >> ~/.zshrc
+   export LLM_BASE_URL="http://127.0.0.1:8000/v1"   # vLLM on lily
+   export SEARXNG_URL="http://100.64.0.1:8899"       # SearXNG on daisy
    ```
 
-3. **Verify the key** (one tiny call per model, fails fast with a clear message):
+2. **Verify the stack** (one tiny model call and one search, fails fast with
+   a clear message):
    ```bash
    npm run check-llm
    ```
@@ -78,14 +75,21 @@ npm run generate-resource "Prompt engineering techniques"
 
 ### What Happens
 
-1. Script searches the web for current information
-2. The model generates a complete post with:
-   - Proper frontmatter
-   - Structured content
-   - Sources and citations
-3. Saves as **draft** in `src/content/news/` or `src/content/resources/`
-4. You review, edit if needed
-5. Change `draft: false` to publish
+1. The model proposes search queries; SearXNG runs them
+2. Article bodies are fetched locally and turned into grounded claims
+3. Each claim is checked for independent corroboration, and anything that is
+   neither primary-sourced nor corroborated is dropped
+4. The post is written strictly from the surviving claims, with sources
+5. Saves as **draft** in `src/content/news/` or `src/content/resources/`
+6. You review, edit if needed
+7. Change `draft: false` to publish
+
+### Automation
+
+The daily job runs under **cron on lily**, not on GitHub Actions — a GitHub
+runner cannot reach a model on the tailnet, and leaving both scheduled would
+mean the job ran twice. See `scripts/README.md` for the schedule and the
+run log.
 
 ### Configuration
 
@@ -97,7 +101,7 @@ Edit `scripts/config.json` to customize:
 
 **Full documentation:** See `scripts/README.md`
 
-**Cost:** MiniMax M3.1-Flash for search/write, MiniMax-M4 for claim extraction — see https://platform.minimax.io/pricing
+**Cost:** none — the model and the search engine both run on hardware the project already owns.
 
 ## Manual Content Creation
 

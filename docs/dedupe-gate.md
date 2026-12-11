@@ -17,13 +17,14 @@ the committed markdown in `src/content/news/`. No external service, no index.
   `vectorize`, `connectedComponents`, `isStrongDuplicate`, plus `report` /
   `review` / `apply` CLI subcommands (calibration, collapse review, collapse apply).
 - `scripts/backfill-entities.js` — item 1. Idempotent (skips files with
-  `entities:`), surgical frontmatter insert, Haiku extraction of
+  `entities:`), surgical frontmatter insert, model extraction of
   `entities`/`significance`/`irishEuAngle`. `--limit N` / `--dry-run` flags.
 - `scripts/frontier.js` — item 3. `init` scaffolds `data/frontier.json`;
-  `reconcile [daysBack]` reconciles the deduped window per axis (Haiku),
-  rewriting only changed axes. `--dry-run` previews without the API.
-- `scripts/llm-client.js` — shared MiniMax client (rate-limit/retry/JSON
-  extraction) for the bulk jobs; the generator imports it too.
+  `reconcile [daysBack]` reconciles the deduped window per axis (the local
+  model), rewriting only changed axes. `--dry-run` previews without the model.
+- `scripts/llm-client.js` — shared client for the local vLLM server
+  (retry/timeout/JSON extraction) for the bulk jobs; the generator imports it
+  too. `scripts/search.js` is its counterpart for the self-hosted SearXNG.
 - `scripts/generate-content.js` — gates each generated post before write: a hit
   folds into the matched story's `updates:` timeline (no new file); a miss writes
   a new file with `entities`/`significance`/`irishEuAngle`/`updates` persisted to
@@ -49,8 +50,9 @@ inserts (keys before `draft:`, bodies byte-untouched); `astro check` passes 0
 errors. Engaging the entity regime sharply tightened precision — see item 2.
 
 Notes for re-runs: idempotent (skips files with `entities:`), so safe to re-run
-after interruption; uses Haiku; edits frontmatter surgically (no gray-matter
-round-trip). `npm run backfill-entities` (or `node scripts/backfill-entities.js`).
+after interruption; uses the local model; edits frontmatter surgically (no
+gray-matter round-trip). `npm run backfill-entities` (or `node
+scripts/backfill-entities.js`).
 
 ### <span style="color:#2c6e9c">2. Reviewed `apply` (collapse existing dupes) — built; apply not yet run</span>
 
@@ -76,10 +78,11 @@ review file.
 `frontier.js` implemented on the repo-as-store principle. `data/frontier.json`
 (committed) holds current state per axis, seeded from `config.json` topics
 (12 axes). `reconcile [daysBack]` (default 7) reads the window's deduped stories,
-asks Haiku per axis whether the frontier moved, and rewrites **only changed
-axes** (stable key order → clean diffs); git history is the longitudinal record.
-`reconcile --dry-run` previews (no API) — currently 60 deduped stories in a 7-day
-window. The live `reconcile` (API-backed) has not been run yet.
+asks the local model per axis whether the frontier moved, and rewrites **only
+changed axes** (stable key order → clean diffs); git history is the
+longitudinal record. `reconcile --dry-run` previews (no model calls) —
+currently 60 deduped stories in a 7-day window. The live `reconcile`
+(model-backed) has not been run yet.
 
 ## <span style="color:#b5651d">Gotchas</span>
 
@@ -87,7 +90,8 @@ window. The live `reconcile` (API-backed) has not been run yet.
   all 876 files now carry `entities`, so new-vs-historical matching runs in the
   entity regime.
 - `git diff` won't see newly generated untracked files — `git add` first.
-- GitHub Action bot pushes need `contents: write`.
+- The daily job pushes from lily with an SSH deploy key, not from a GitHub
+  Action bot — the Actions workflows that used to run it have been retired.
 - Irreducible lexical floor: on a corpus this topically concentrated, some true
   dupes in the 0.48–0.54 band publish as new articles, and the several "Ireland
   AI Office" seed-clusters are really one meta-story. Entities (item 1) are the

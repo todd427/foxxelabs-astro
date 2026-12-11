@@ -29,7 +29,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { NEWS_DIR } from './dedupe.js';
-import { MODEL, makeClient, callWithRetry, extractJson } from './llm-client.js';
+import { makeClient, callWithRetry, extractJson, assertComplete } from './llm-client.js';
 
 const SIGNIFICANCE = new Set(['high', 'medium', 'low']);
 
@@ -38,7 +38,7 @@ const DRY_RUN = args.includes('--dry-run');
 const limitIdx = args.indexOf('--limit');
 const LIMIT = limitIdx !== -1 ? parseInt(args[limitIdx + 1], 10) : Infinity;
 
-/** Ask Haiku for the intelligence fields. Returns null on unparseable output. */
+/** Ask the model for the intelligence fields. Returns null on unparseable output. */
 async function extractIntel(client, { title, description, content }) {
   const prompt = `You are tagging an archived AI-news article for a story-identity deduplication index.
 Extract the fields that identify THIS specific story (not generic topic words):
@@ -57,11 +57,13 @@ DESCRIPTION: ${description}
 BODY:
 ${String(content).slice(0, 8000)}`;
 
-  const response = await callWithRetry(() => client.messages.create({
-    model: MODEL,
-    max_tokens: 1024,
+  const response = await callWithRetry(() => client.complete({
     messages: [{ role: 'user', content: prompt }],
+    maxTokens: 1024,
+    temperature: 0.2,
+    jsonMode: true,
   }));
+  assertComplete(response, 'entity extraction');
 
   const parsed = extractJson(response);
   if (!parsed) return null;
@@ -113,7 +115,7 @@ async function main() {
   console.log(`📚 ${allFiles.length} articles; ${done} already tagged, ${pending.length} pending.`);
 
   if (DRY_RUN) {
-    console.log('🔎 --dry-run: no API calls, no writes. Sample of pending files:');
+    console.log('🔎 --dry-run: no model calls, no writes. Sample of pending files:');
     pending.slice(0, 10).forEach((f) => console.log(`   • ${f}`));
     if (pending.length > 10) console.log(`   … +${pending.length - 10} more`);
     return;
