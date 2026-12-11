@@ -276,16 +276,20 @@ async function fetchAndExtractClaims(searchResult, topic) {
   // Try the most promising URLs first. A result whose search snippet carries
   // real text is usually the article itself rather than a publisher homepage.
   //
-  // Results whose URL carries a publication date outside the window are
-  // dropped before we spend a fetch on them. Most news sites put the date in
-  // the permalink, so this catches old articles cheaply — and an undated URL
-  // is left in, to be judged on its page metadata later.
-  const candidates = results
-    .filter((r) => {
-      const d = urlDate(r.url);
-      return !d || isFresh(d, FRESH_DAYS_LIMIT);
-    })
-    .slice(0, MAX_FETCH_CANDIDATES);
+  // Ordering is ours, not the search engine's. SearXNG ranks by whatever its
+  // engines thought, and for a policy or product topic that ranking puts an
+  // evergreen reference page (a summary, a deadlines table, a FAQ) above
+  // this morning's announcement. Taking the first six in that order means
+  // the fresh article sitting at position seven is never fetched at all.
+  //
+  // So: dated-and-fresh first, then undated (a maybe — judged on its page
+  // metadata later), and dated-and-stale dropped outright. Most news sites
+  // put the publication date in the permalink, so the first group is large.
+  const dated = results.map((r) => ({ r, d: urlDate(r.url) }));
+  const candidates = [
+    ...dated.filter((x) => x.d && isFresh(x.d, FRESH_DAYS_LIMIT)).map((x) => x.r),
+    ...dated.filter((x) => !x.d).map((x) => x.r),
+  ].slice(0, MAX_FETCH_CANDIDATES);
   if (!candidates.length) {
     console.log('   no search results to fetch.');
     return { claims: [], grounding: 'snippet' };

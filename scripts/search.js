@@ -30,13 +30,22 @@ export const SEARCH_TIMEOUT_MS = Number(process.env.SEARXNG_TIMEOUT_MS || 25000)
 const NOISE_HOST = /(^|\.)(amazon|ebay|pinterest|reddit\.com\/r\/wallstreetbets|youtube\.com|facebook\.com|instagram\.com|twitter\.com|x\.com|linkedin\.com|tiktok\.com)\b/i;
 const NOISE_PATH = /\/(cart|checkout|account|login|signin|register|search|tag|category)\b/i;
 
+// An index page is a page that lists many articles, and it is not an article.
+// Extracting claims from one produces a story about several different things
+// at once, with no publication date on any of them and no single source to
+// cite — arxiv.org/list/cs.AI/recent is the classic case. The per-article
+// pages (/abs/2512.01234, /2026/11/16/slug) are what we want.
+const LISTING_PATH = /\/(list|recent|latest|index|archive|browse|all|rss|feed|top)(\/|\?|$)/i;
+
 function isUseful(result) {
   const url = result?.url || '';
   if (!/^https?:\/\//i.test(url)) return false;
   try {
     const host = new URL(url).hostname.replace(/^www\./, '');
     if (NOISE_HOST.test(host)) return false;
-    if (NOISE_PATH.test(new URL(url).pathname)) return false;
+    const path = new URL(url).pathname;
+    if (NOISE_PATH.test(path)) return false;
+    if (LISTING_PATH.test(path)) return false;
   } catch {
     return false;
   }
