@@ -50,8 +50,8 @@ function unpublish(file) {
 }
 
 async function main() {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.error('❌ ANTHROPIC_API_KEY not set — verification needs the live web.');
+  if (!process.env.MINIMAX_API_KEY) {
+    console.error('❌ MINIMAX_API_KEY not set — verification needs the live web.');
     process.exit(1);
   }
 

@@ -39,22 +39,27 @@ npm run preview
 
 ## 🤖 Automated Content Generation
 
-Generate AI-powered content using Claude API. Perfect for keeping your site updated with minimal effort!
+Generate AI-powered content using the MiniMax API. Perfect for keeping your site updated with minimal effort!
 
 ### Setup
 
 1. **Get API Key:**
-   - Visit https://console.anthropic.com/
+   - Visit https://platform.minimax.io/
    - Create an API key
 
 2. **Set Environment Variable:**
    ```bash
-   export ANTHROPIC_API_KEY="your-key-here"
+   export MINIMAX_API_KEY="your-key-here"
    ```
    
    Or add to your shell profile (~/.zshrc or ~/.bashrc):
    ```bash
-   echo 'export ANTHROPIC_API_KEY="your-key-here"' >> ~/.zshrc
+   echo 'export MINIMAX_API_KEY="your-key-here"' >> ~/.zshrc
+   ```
+
+3. **Verify the key** (one tiny call per model, fails fast with a clear message):
+   ```bash
+   npm run check-llm
    ```
 
 ### Usage
@@ -74,7 +79,7 @@ npm run generate-resource "Prompt engineering techniques"
 ### What Happens
 
 1. Script searches the web for current information
-2. Claude generates a complete post with:
+2. The model generates a complete post with:
    - Proper frontmatter
    - Structured content
    - Sources and citations
@@ -92,7 +97,7 @@ Edit `scripts/config.json` to customize:
 
 **Full documentation:** See `scripts/README.md`
 
-**Cost:** ~$0.05-0.30 per post using Claude Sonnet 4
+**Cost:** MiniMax M3.1-Flash for search/write, MiniMax-M4 for claim extraction — see https://platform.minimax.io/pricing
 
 ## Manual Content Creation
 

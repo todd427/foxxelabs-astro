@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import Anthropic from '@anthropic-ai/sdk';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -9,6 +8,12 @@ import {
   resolveSourceUrl, normalizeClaim, appendClaims, loadClaims,
   foldIncomingClaims, raiseConfidence, claimId,
 } from './claims.js';
+import {
+  MODEL, STRONG_MODEL, MAX_TOKENS, STRONG_MAX_TOKENS, WEB_SEARCH_TOOL,
+  makeClient, callWithRetry, extractJson, assertComplete,
+  collectSearchResults,
+} from './llm-client.js';
+import { fetchArticle } from './webfetch.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,60 +23,21 @@ const config = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'config.json'), 'utf-8')
 );
 
-// Check for API key
-const apiKey = process.env.ANTHROPIC_API_KEY;
-if (!apiKey) {
-  console.error('❌ Error: ANTHROPIC_API_KEY environment variable not set');
-  console.error('   Set it with: export ANTHROPIC_API_KEY="your-key-here"');
-  process.exit(1);
+// The client is built lazily. This module is imported by reverify-corpus.js
+// (for verifyClaims), and importing it must not demand an API key — only
+// actually calling the model should.
+let _client = null;
+function getClient() {
+  if (!_client) _client = makeClient();
+  return _client;
 }
 
-const client = new Anthropic({ apiKey });
-
-// Model — Haiku for all generation tasks (search + write).
-// Switch to claude-sonnet-4-20250514 here if quality needs a boost.
-const MODEL = 'claude-haiku-4-5-20251001';
-
-// Rate limiting configuration
-const MAX_RETRIES = 3;
-const TOKEN_HEADROOM = 5000;
-const MIN_DELAY_MS = 1000;
-
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
-async function throttleIfNeeded(response) {
-  const remaining = parseInt(response.headers?.['x-ratelimit-remaining-tokens'] ?? '999999', 10);
-  const resetAt   = response.headers?.['x-ratelimit-reset-tokens'];
-
-  if (remaining < TOKEN_HEADROOM && resetAt) {
-    const resetMs = new Date(resetAt).getTime() - Date.now();
-    if (resetMs > 0) {
-      console.log(`⏳ Nearing token limit (${remaining} remaining). Waiting ${Math.ceil(resetMs / 1000)}s for window reset...`);
-      await delay(resetMs + 500);
-    }
-  } else {
-    await delay(MIN_DELAY_MS);
-  }
-}
-
-async function callWithRetry(apiCall, retries = MAX_RETRIES) {
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      const response = await apiCall();
-      await throttleIfNeeded(response);
-      return response;
-    } catch (error) {
-      if (error.status === 429 && attempt < retries) {
-        const retryAfter = parseInt(error.headers?.['retry-after'] ?? '0', 10);
-        const waitMs = retryAfter > 0 ? retryAfter * 1000 : 15000 * attempt;
-        console.log(`⏳ Rate limited. Waiting ${waitMs / 1000}s before retry (attempt ${attempt}/${retries})...`);
-        await delay(waitMs);
-      } else {
-        throw error;
-      }
-    }
-  }
-}
+// Stage timing. The daily run is twelve topics across four model calls each,
+// and when the job slows down you need to know WHICH stage moved: a slow
+// search and a slow extraction have very different fixes.
+let stageStart = Date.now();
+const beginStage = () => { stageStart = Date.now(); };
+const stageTime = () => `${((Date.now() - stageStart) / 1000).toFixed(1)}s`;
 
 // Parse command line arguments
 const args = process.argv.slice(2);
@@ -106,7 +72,14 @@ function getSourcesForTopic(topic) {
   return [...new Set(relevant)];
 }
 
+// MiniMax pauses a search turn and continues it on the next request, and
+// left to itself it fans out to eight-plus searches. Cap the fan-out, then
+// follow the pause until the model stops asking.
+const SEARCH_MAX_USES = 4;
+const SEARCH_CONTINUATIONS = 6;
+
 async function searchForContent(topic, daysBack) {
+  beginStage();
   console.log(`🔍 Searching for: ${topic}...`);
 
   // The recency window belongs in the instruction, not the query string —
@@ -122,77 +95,84 @@ async function searchForContent(topic, daysBack) {
 
   const searchPrompt = `Search for recent developments on: ${searchQuery}. Find credible, significant news from the past ${windowPhrase}. Focus on substantive developments, not hype. ${sourcesHint}Include any relevant Irish or European angle if present.`;
 
-  const response = await callWithRetry(() => client.messages.create({
+  const tools = [{ ...WEB_SEARCH_TOOL, max_uses: SEARCH_MAX_USES }];
+  let messages = [{ role: 'user', content: searchPrompt }];
+
+  let response = await callWithRetry(() => getClient().messages.create({
     model: MODEL,
-    max_tokens: 4000,
-    tools: [{ type: 'web_search_20250305', name: 'web_search' }],
-    messages: [{ role: 'user', content: searchPrompt }]
+    max_tokens: MAX_TOKENS,
+    tools,
+    messages,
   }));
 
-  // Return the prompt alongside the response so the writer stage can replay
-  // the full conversation (including web_search_tool_result blocks) instead
-  // of a lossy text-only summary.
-  return { response, searchPrompt };
-}
+  // Results arrive across every pause round, not just the last one — the
+  // earlier rounds live in the replayed history.
+  const results = collectSearchResults(response);
 
-// ── URL grounding ────────────────────────────────────────────────────────────
-// The writer frequently emits a publisher homepage (e.g. https://cyberpsychology.eu)
-// instead of the deep article URL the search actually returned. We bind every
-// sourceUrl to a real returned/fetched URL; an unmatched link is dropped, not shipped.
-function collectSearchResultUrls(searchResponse) {
-  const urls = new Set();
-  for (const block of searchResponse.content || []) {
-    if (block.type !== 'web_search_tool_result') continue;
-    const results = Array.isArray(block.content) ? block.content : [];
-    for (const r of results) {
-      if (r && r.type === 'web_search_result' && r.url) urls.add(r.url);
-    }
+  let guard = 0;
+  while (response.stop_reason === 'pause_turn' && guard++ < SEARCH_CONTINUATIONS) {
+    messages = [...messages, { role: 'assistant', content: response.content }];
+    response = await callWithRetry(() => getClient().messages.create({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      tools,
+      messages,
+    }));
+    collectSearchResults(response, results);
   }
-  return urls;
+
+  console.log(`   ${results.size} search result(s) in ${stageTime()}.`);
+  return { results, searchPrompt };
 }
 
 // ── Step 2: fetch-then-extract claims ────────────────────────────────────────
 // The binding constraint upstream was grounding DEPTH: the writer only ever saw
 // search snippets, never article bodies, so the mandated sections forced padding.
-// Here we web_fetch the real article(s) behind the chosen result URLs and extract
+// Here we fetch the real article(s) behind the chosen result URLs and extract
 // grounded claims-with-URLs from the FULL text. The writer then renders from the
 // claims — structure follows claim count, not a fixed template.
 //
-// web_fetch can only fetch URLs already in the conversation, so we run this as a
-// continuation of the search turn: the search-result URLs are in context and thus
-// fetchable. web_fetch_20250910 needs no beta header (plain server tool, like
-// web_search); if a future API change requires one, add it on the create() call.
+// The fetch is LOCAL (scripts/webfetch.js), not a provider server tool. MiniMax
+// ships web_search only — there is no web_fetch equivalent — and fetching
+// in-process removes the provider-specific content blocks that used to be
+// replayed back into the conversation. The grounding decision (fetched vs
+// snippet) is now made here rather than inferred from a provider's block types.
+//
 // Extraction is the accuracy-critical step — claim fidelity sets the ceiling for
-// everything downstream — so it runs on Sonnet while search/write stay on Haiku.
-const EXTRACT_MODEL = 'claude-sonnet-4-6';
-const MAX_FETCH_URLS = 2;          // fetch the top 1-2 results, not everything
-const SERVER_TOOL_CONTINUATIONS = 4;
+// everything downstream — so it runs on the strong model (MiniMax-M4) while
+// search, verification and writing stay on the cheap one (MiniMax-M3.1-Flash).
+const EXTRACT_MODEL = STRONG_MODEL;
+const MAX_FETCH_URLS = 2;          // use the top 1-2 articles, not everything
+const MAX_FETCH_CANDIDATES = 6;    // URLs worth trying before settling for 2
+const MIN_ARTICLE_CHARS = 400;     // below this it is a stub, not an article
 
-function collectFetchOutcomes(content) {
-  const out = [];
-  for (const block of content || []) {
-    if (block.type !== 'web_fetch_tool_result') continue;
-    const c = block.content || {};
-    if (c.type === 'web_fetch_result') out.push({ url: c.url, ok: true });
-    else if (c.type === 'web_fetch_tool_error') out.push({ url: null, ok: false, error: c.error_code });
-  }
-  return out;
+/** Render one source block for the extraction prompt. */
+function sourceBlock(src, index) {
+  return `SOURCE ${index}
+url: ${src.url}
+title: ${src.title || '(untitled)'}
+${src.snippet ? '(search snippet only — the article body could not be retrieved)' : ''}
+---
+${src.body}
+---`;
 }
 
-async function fetchAndExtractClaims(search, topic) {
-  console.log(`📄 Fetching sources and extracting claims...`);
-  const { response: searchResponse, searchPrompt } = search;
-  const returnedUrls = collectSearchResultUrls(searchResponse);
+function buildExtractPrompt(sources, grounding) {
+  const blocks = sources.map(sourceBlock).join('\n\n');
+  return `Extract the grounded factual claims from the source material below.
 
-  const extractPrompt = `From the search results above, pick the 1-2 MOST significant and relevant article URLs and use the web_fetch tool to retrieve their full text. Then extract the grounded factual claims from what you fetched.
+${blocks}
 
 A claim is ONE self-contained assertion that a reader could fact-check against the source — a specific announcement, a data point, a stated prediction, a regulatory fact, or a piece of named analysis. Split compound sentences into separate claims. Do NOT include framing, transitions, or your own commentary.
 
 Rules:
-- Every claim MUST carry the exact source_url you fetched it from.
+- Every claim MUST carry the exact source_url of the source it came from.
 - Bind every figure to its stated scope; never merge facts from two different stories.
-- Prefer fetched article bodies. If a fetch fails (paywall/block), you may extract from the search snippets instead, but only facts that are explicitly stated there.
-- confidence: "official" if the source IS the announcing body; "corroborated" if multiple sources in the results state it; otherwise "single-source".
+- Use ONLY facts stated in the source material. Do not add background knowledge.
+${grounding === 'snippet'
+  ? '- These are search snippets, not full articles. Extract only what is explicitly written there, and keep the claims narrow.'
+  : '- These are full article bodies. Extract the specific, checkable facts.'}
+- confidence: "official" if the source IS the announcing body; "corroborated" if the source itself cites a second, independent source; otherwise "single-source".
 
 OUTPUT JSON only, no prose:
 {
@@ -201,68 +181,93 @@ OUTPUT JSON only, no prose:
       "statement": "one self-contained factual assertion",
       "claim_type": "announcement|data-point|prediction|regulatory-fact|analysis",
       "entities": ["Org", "Product", "Standard", "€7M"],
-      "source_url": "https://exact-fetched-url",
+      "source_url": "https://exact-source-url",
       "source_name": "Publisher name",
       "event_date": "YYYY-MM-DD or null",
       "confidence": "single-source|corroborated|official"
     }
   ]
 }`;
+}
 
-  const tools = [
-    { type: 'web_search_20250305', name: 'web_search' },
-    { type: 'web_fetch_20250910', name: 'web_fetch', max_uses: MAX_FETCH_URLS, citations: { enabled: false } },
-  ];
+async function fetchAndExtractClaims(search, topic) {
+  beginStage();
+  console.log(`📄 Fetching sources and extracting claims...`);
+  const { results } = search;
 
-  let messages = [
-    { role: 'user', content: searchPrompt },
-    { role: 'assistant', content: searchResponse.content },
-    { role: 'user', content: extractPrompt },
-  ];
-
-  let response = await callWithRetry(() => client.messages.create({
-    model: EXTRACT_MODEL, max_tokens: 4000, tools, messages,
-  }));
-
-  // Server-side tools run their loop inside one call, but if web_fetch hits the
-  // iteration cap the response pauses — re-send the accumulated turn to resume.
-  const fetchOutcomes = [];
-  let guard = 0;
-  while (response.stop_reason === 'pause_turn' && guard++ < SERVER_TOOL_CONTINUATIONS) {
-    fetchOutcomes.push(...collectFetchOutcomes(response.content));
-    messages = [...messages, { role: 'assistant', content: response.content }];
-    response = await callWithRetry(() => client.messages.create({
-      model: EXTRACT_MODEL, max_tokens: 4000, tools, messages,
-    }));
+  // Try the most promising URLs first. A result whose search snippet carries
+  // real text is usually the article itself rather than a publisher homepage.
+  const candidates = [...results.values()].slice(0, MAX_FETCH_CANDIDATES);
+  if (!candidates.length) {
+    console.log('   no search results to fetch.');
+    return { claims: [], grounding: 'snippet' };
   }
-  fetchOutcomes.push(...collectFetchOutcomes(response.content));
 
-  const fetchedOkUrls = fetchOutcomes.filter((o) => o.ok && o.url).map((o) => o.url);
-  const grounding = fetchedOkUrls.length > 0 ? 'fetched' : 'snippet';
+  const fetched = await Promise.all(candidates.map((c) => fetchArticle(c.url)));
+  const okFetched = fetched.filter((f) => f.ok && f.text.length >= MIN_ARTICLE_CHARS);
+  const errCodes = fetched.filter((f) => !f.ok).map((f) => f.error);
+  console.log(`   ${okFetched.length}/${fetched.length} URL(s) retrieved in ${stageTime()}` +
+    (errCodes.length ? ` (errors: ${[...new Set(errCodes)].join(', ')})` : '') + '.');
 
-  const text = response.content
-    .filter((b) => b.type === 'text').map((b) => b.text).join('\n');
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  let raw = [];
-  if (jsonMatch) {
-    try { raw = JSON.parse(jsonMatch[0]).claims || []; }
-    catch { console.warn('   ⚠️  claim JSON did not parse; treating as zero claims.'); }
+  // Longest body wins: substance is exactly what claim extraction needs, and a
+  // publisher homepage loses to the article behind it on length alone.
+  const usable = okFetched
+    .sort((a, b) => b.text.length - a.text.length)
+    .slice(0, MAX_FETCH_URLS);
+
+  // Fall back to the search snippets when no body could be retrieved. Those
+  // claims are still grounded in a real returned URL, but claims.js holds them
+  // to single-source because we never saw the body.
+  const grounding = usable.length ? 'fetched' : 'snippet';
+  const sources = usable.length
+    ? usable.map((f) => ({ url: f.url, title: f.title, body: f.text, snippet: false }))
+    : candidates.slice(0, MAX_FETCH_URLS).map((c) => ({
+        url: c.url, title: c.title, body: c.content, snippet: true,
+      }));
+
+  const extractPrompt = buildExtractPrompt(sources, grounding);
+  console.log(`   extracting from ${sources.length} source(s), ${extractPrompt.length} chars…`);
+
+  let response;
+  try {
+    response = await callWithRetry(() => getClient().messages.create({
+      model: EXTRACT_MODEL,
+      max_tokens: STRONG_MAX_TOKENS,
+      messages: [{ role: 'user', content: extractPrompt }],
+    }));
+    assertComplete(response, `${EXTRACT_MODEL} extraction`);
+  } catch (error) {
+    // The flagship is the accuracy gate, but it must not become a single
+    // point of failure for the daily run: one stalled or unavailable M4 call
+    // would otherwise take the whole topic — and its article — with it.
+    // Fall back to the cheap model rather than publishing nothing.
+    console.warn(`   ⚠️  ${EXTRACT_MODEL} extraction failed (${error.message}) — retrying on ${MODEL}.`);
+    response = await callWithRetry(() => getClient().messages.create({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      messages: [{ role: 'user', content: extractPrompt }],
+    }));
+    assertComplete(response, `${MODEL} extraction`);
+  }
+
+  const parsed = extractJson(response, 'claims');
+  const raw = Array.isArray(parsed?.claims) ? parsed.claims : [];
+  if (!raw.length) {
+    console.warn('   ⚠️  claim JSON did not parse; treating as zero claims.');
   }
 
   // A claim's source must resolve to a URL we actually fetched or the search
-  // returned; with exactly one fetched URL we can attribute an unlabelled claim.
-  const validUrls = new Set([...returnedUrls, ...fetchedOkUrls]);
-  const fallbackUrl = fetchedOkUrls.length === 1 ? fetchedOkUrls[0] : null;
+  // returned; with exactly one source we can attribute an unlabelled claim.
+  const validUrls = new Set([...results.keys(), ...usable.map((f) => f.url)]);
+  const fallbackUrl = sources.length === 1 ? sources[0].url : null;
   const observedDate = new Date().toISOString().split('T')[0];
   const claims = raw
     .map((c) => normalizeClaim(c, { grounding, validUrls, observedDate, fallbackUrl }))
     .filter(Boolean);
 
-  const okCount = fetchOutcomes.filter((o) => o.ok).length;
-  const errCodes = fetchOutcomes.filter((o) => !o.ok).map((o) => o.error);
-  console.log(`   fetched ${okCount}/${fetchOutcomes.length} URL(s)` +
-    (errCodes.length ? ` (errors: ${errCodes.join(', ')})` : '') +
-    ` → ${claims.length} claim(s) [${grounding}].`);
+  console.log(`   fetched ${usable.length}/${fetched.length} URL(s)` +
+    (errCodes.length ? ` (errors: ${[...new Set(errCodes)].join(', ')})` : '') +
+    ` → ${claims.length} claim(s) [${grounding}] in ${stageTime()}.`);
 
   return { claims, grounding };
 }
@@ -276,9 +281,9 @@ OUTPUT JSON only, no prose:
 // INDEPENDENT corroboration on a different domain and drops anything that is
 // neither primary-sourced nor independently confirmed. It is deliberately
 // conservative: when in doubt, drop — a missing article beats a false one.
-const VERIFY_MODEL = MODEL;        // search-and-judge task; Haiku is sufficient
-const VERIFY_MAX_SEARCHES = 8;     // bound the web_search fan-out per article
-const VERIFY_CONTINUATIONS = 4;
+const VERIFY_MODEL = MODEL;        // search-and-judge task; the cheap model is sufficient
+const VERIFY_MAX_SEARCHES = 6;     // bound the web_search fan-out per article
+const VERIFY_CONTINUATIONS = 6;    // MiniMax pauses mid-search; follow it to the end
 
 function hostOf(u) {
   try { return new URL(u).host.replace(/^www\./, ''); } catch { return ''; }
@@ -286,6 +291,7 @@ function hostOf(u) {
 
 export async function verifyClaims(claims, topic) {
   if (!claims.length) return { kept: [], results: [] };
+  beginStage();
   console.log(`🔎 Verifying ${claims.length} claim(s) against independent sources...`);
 
   const review = claims.map((c, i) => ({
@@ -322,27 +328,21 @@ OUTPUT JSON only, no prose:
   ]
 }`;
 
-  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: VERIFY_MAX_SEARCHES }];
+  const tools = [{ ...WEB_SEARCH_TOOL, max_uses: VERIFY_MAX_SEARCHES }];
   let messages = [{ role: 'user', content: verifyPrompt }];
 
-  let response = await callWithRetry(() => client.messages.create({
-    model: VERIFY_MODEL, max_tokens: 4000, tools, messages,
+  let response = await callWithRetry(() => getClient().messages.create({
+    model: VERIFY_MODEL, max_tokens: MAX_TOKENS, tools, messages,
   }));
   let guard = 0;
   while (response.stop_reason === 'pause_turn' && guard++ < VERIFY_CONTINUATIONS) {
     messages = [...messages, { role: 'assistant', content: response.content }];
-    response = await callWithRetry(() => client.messages.create({
-      model: VERIFY_MODEL, max_tokens: 4000, tools, messages,
+    response = await callWithRetry(() => getClient().messages.create({
+      model: VERIFY_MODEL, max_tokens: MAX_TOKENS, tools, messages,
     }));
   }
 
-  const text = response.content
-    .filter((b) => b.type === 'text').map((b) => b.text).join('\n');
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  let verdicts = null;
-  if (jsonMatch) {
-    try { verdicts = JSON.parse(jsonMatch[0]).verdicts; } catch { /* handled below */ }
-  }
+  const verdicts = extractJson(response, 'verdicts')?.verdicts ?? null;
 
   // Graceful degrade: if the verifier output is unusable, neither nuke the whole
   // run nor wave junk through — keep only claims extraction already rated above
@@ -393,11 +393,13 @@ OUTPUT JSON only, no prose:
 
   const dropped = claims.length - kept.length;
   console.log(`   kept ${kept.length}/${claims.length}, dropped ${dropped}` +
-    (contradicted ? ` (${contradicted} contradicted)` : '') + '.');
+    (contradicted ? ` (${contradicted} contradicted)` : '') +
+    ` in ${stageTime()}.`);
   return { kept, results };
 }
 
 async function generateNewsPost(claims, topic) {
+  beginStage();
   console.log(`✍️  Rendering post from ${claims.length} claim(s)...`);
 
   const topicSources = getSourcesForTopic(topic);
@@ -450,18 +452,15 @@ OUTPUT FORMAT (JSON only, no other text):
   "content": "Full markdown content"
 }`;
 
-  const response = await callWithRetry(() => client.messages.create({
+  const response = await callWithRetry(() => getClient().messages.create({
     model: MODEL,
-    max_tokens: 4000,
+    max_tokens: MAX_TOKENS,
     messages: [{ role: 'user', content: prompt }],
   }));
+  assertComplete(response, 'post rendering');
 
-  const text = response.content
-    .filter((block) => block.type === 'text').map((block) => block.text).join('\n');
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error('Failed to extract JSON from response');
-
-  const post = JSON.parse(jsonMatch[0]);
+  const post = extractJson(response, 'title');
+  if (!post) throw new Error('Failed to extract JSON from response');
 
   // Bind sourceUrl to a claim's source_url — those are already real fetched URLs.
   const claimUrls = new Set(claims.map((c) => c.source_url));
@@ -477,6 +476,7 @@ OUTPUT FORMAT (JSON only, no other text):
     post.content += `\n\n---\n**Source:** [${sourceLabel}](${post.sourceUrl})`;
   }
 
+  console.log(`   rendered in ${stageTime()}.`);
   return post;
 }
 
@@ -518,22 +518,31 @@ Output as JSON:
   "content": "Full markdown content"
 }`;
 
-  const response = await callWithRetry(() => client.messages.create({
+  const tools = [{ ...WEB_SEARCH_TOOL, max_uses: SEARCH_MAX_USES }];
+  let messages = [{ role: 'user', content: prompt }];
+
+  let response = await callWithRetry(() => getClient().messages.create({
     model: MODEL,
-    max_tokens: 8000,
-    tools: [{ type: 'web_search_20250305', name: 'web_search' }],
-    messages: [{ role: 'user', content: prompt }]
+    max_tokens: MAX_TOKENS,
+    tools,
+    messages,
   }));
 
-  const text = response.content
-    .filter(block => block.type === 'text')
-    .map(block => block.text)
-    .join('\n');
+  let guard = 0;
+  while (response.stop_reason === 'pause_turn' && guard++ < SEARCH_CONTINUATIONS) {
+    messages = [...messages, { role: 'assistant', content: response.content }];
+    response = await callWithRetry(() => getClient().messages.create({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      tools,
+      messages,
+    }));
+  }
 
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error('Failed to extract JSON from response');
+  const post = extractJson(response, 'title');
+  if (!post) throw new Error('Failed to extract JSON from response');
 
-  return JSON.parse(jsonMatch[0]);
+  return post;
 }
 
 function createMarkdownFile(postData, type) {
@@ -600,7 +609,7 @@ tags: [${postData.tags.map(t => `"${t}"`).join(', ')}]`;
 
 async function main() {
   console.log('🚀 Foxxe Labs Content Generator\n');
-  console.log(`🤖 Model: ${MODEL}\n`);
+  console.log(`🤖 Model: ${MODEL} (search/write) · ${STRONG_MODEL} (claim extraction)\n`);
 
   if (contentType === 'resource') {
     const topic = specificTopic || 'AI security best practices';
@@ -745,7 +754,7 @@ async function main() {
 
     // Every topic threw and nothing came out: that is a broken run, not a quiet
     // news day, and it must not report success. Exiting 0 here is exactly how a
-    // revoked ANTHROPIC_API_KEY ran green for seven days (2026-09-05 to 09-11)
+    // revoked provider API key ran green for seven days (2026-09-05 to 09-11)
     // while writing no articles at all.
     if (failed.length === topics.length && !created.length && !folded.length) {
       console.error(`❌ Every topic failed (${failed[0].message}) — failing the run.`);

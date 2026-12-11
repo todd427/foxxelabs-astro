@@ -20,7 +20,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getCandidates, fetchModel } from './hf-models.js';
-import { MODEL, makeClient, callWithRetry, extractJson } from './anthropic-client.js';
+import { MODEL, makeClient, callWithRetry, extractJson } from './llm-client.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SPOTLIGHT_PATH = path.join(__dirname, '..', 'data', 'spotlight.json');

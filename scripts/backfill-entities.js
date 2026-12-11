@@ -29,7 +29,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { NEWS_DIR } from './dedupe.js';
-import { MODEL, makeClient, callWithRetry, extractJson } from './anthropic-client.js';
+import { MODEL, makeClient, callWithRetry, extractJson } from './llm-client.js';
 
 const SIGNIFICANCE = new Set(['high', 'medium', 'low']);
 

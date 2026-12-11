@@ -22,8 +22,8 @@ the committed markdown in `src/content/news/`. No external service, no index.
 - `scripts/frontier.js` — item 3. `init` scaffolds `data/frontier.json`;
   `reconcile [daysBack]` reconciles the deduped window per axis (Haiku),
   rewriting only changed axes. `--dry-run` previews without the API.
-- `scripts/anthropic-client.js` — shared Haiku client (rate-limit/retry/JSON
-  extraction) for the two bulk jobs; the generator keeps its own inline copy.
+- `scripts/llm-client.js` — shared MiniMax client (rate-limit/retry/JSON
+  extraction) for the bulk jobs; the generator imports it too.
 - `scripts/generate-content.js` — gates each generated post before write: a hit
   folds into the matched story's `updates:` timeline (no new file); a miss writes
   a new file with `entities`/`significance`/`irishEuAngle`/`updates` persisted to

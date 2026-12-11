@@ -34,9 +34,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Preflight — check LLM access
+        env:
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+        run: node scripts/check-llm.js
+
       - name: Reconcile LLM spotlight
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: node scripts/spotlight.js reconcile
 

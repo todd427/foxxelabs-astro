@@ -1,6 +1,6 @@
 # Content Generation Scripts
 
-Automated content generation for Foxxe Labs using Claude API.
+Automated content generation for Foxxe Labs using the MiniMax API.
 
 ## Setup
 
@@ -9,8 +9,8 @@ Automated content generation for Foxxe Labs using Claude API.
    npm install
    ```
 
-2. **Get your Anthropic API key:**
-   - Go to https://console.anthropic.com/
+2. **Get your MiniMax API key:**
+   - Go to https://platform.minimax.io/
    - Create an API key
    - Keep it secret!
 
@@ -18,19 +18,42 @@ Automated content generation for Foxxe Labs using Claude API.
    
    **macOS/Linux:**
    ```bash
-   export ANTHROPIC_API_KEY="your-key-here"
+   export MINIMAX_API_KEY="your-key-here"
    ```
    
    **Or add to your shell profile** (~/.zshrc or ~/.bashrc):
    ```bash
-   echo 'export ANTHROPIC_API_KEY="your-key-here"' >> ~/.zshrc
+   echo 'export MINIMAX_API_KEY="your-key-here"' >> ~/.zshrc
    source ~/.zshrc
    ```
    
    **Windows (PowerShell):**
    ```powershell
-   $env:ANTHROPIC_API_KEY="your-key-here"
+   $env:MINIMAX_API_KEY="your-key-here"
    ```
+
+4. **Check the key works** before running the pipeline:
+   ```bash
+   npm run check-llm
+   ```
+   This makes one tiny call per model the pipeline uses and says plainly
+   what is wrong if the key is missing, expired or revoked. The scheduled
+   workflow runs the same check as its first step, so a dead key fails in
+   seconds with a readable message instead of twelve opaque topic errors.
+
+### Which models are used
+
+| Task | Model | Why |
+|---|---|---|
+| Search, verification, writing | `MiniMax-M3.1-Flash` | Fast and cheap for bulk work |
+| Claim extraction | `MiniMax-M4` | The accuracy gate — a mis-extracted claim becomes a fabricated fact |
+
+Override them with `MINIMAX_MODEL` / `MINIMAX_STRONG_MODEL`. The endpoint is
+overridable with `MINIMAX_BASE_URL` (default `https://api.minimax.io/anthropic`).
+
+MiniMax always reasons before answering, and those reasoning tokens count
+against `max_tokens` — which is why the token ceilings here are far higher
+than they were on the old Claude setup.
 
 ## Usage
 
@@ -143,20 +166,31 @@ Edit `scripts/config.json` to customize:
 
 ## Cost Estimates
 
-Using Claude Sonnet 4:
-- **News post:** ~$0.05-0.10 per post
-- **Resource post:** ~$0.15-0.30 per post
-- **Weekly batch (3 news):** ~$0.20-0.40/week
+MiniMax M3.1-Flash for the bulk, M4 for claim extraction:
+- **News post:** dominated by the web_search calls plus one M4 extraction
+- **Resource post:** a single longer generation
+- **Daily run (12 topics):** one search + one extraction + one verification
+  + one write per topic
+
+The exact figure moves with MiniMax's current pricing — check
+https://platform.minimax.io/pricing. Each `web_search` server-tool call is
+billed separately from the model's own tokens.
 
 ## Troubleshooting
 
-**"ANTHROPIC_API_KEY not set"**
+**"MINIMAX_API_KEY not set"**
 - Make sure you exported the environment variable
-- Check with: `echo $ANTHROPIC_API_KEY`
+- Check with: `echo $MINIMAX_API_KEY`
+- Run `npm run check-llm` to confirm the key is accepted
+
+**"401" / "token is required"**
+- The key is missing, revoked, or belongs to a different provider
+- `npm run check-llm` names the problem in one line
 
 **"Failed to extract JSON"**
-- Usually means the API response format changed
-- Check `scripts/generate-content.js` and update prompt if needed
+- Usually means the model wrapped its JSON in prose, or answered without it
+- `extractJson()` in `scripts/llm-client.js` scans for balanced braces, so
+  this normally means there was no JSON object in the response at all
 
 **"File already exists"**
 - Script adds timestamp suffix to avoid overwrites

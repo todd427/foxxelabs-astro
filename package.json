@@ -12,6 +12,8 @@
     "astro": "astro",
     "generate-news": "node scripts/generate-content.js news",
     "generate-resource": "node scripts/generate-content.js resource",
+    "check-llm": "node scripts/check-llm.js",
+    "fetch-article": "node scripts/webfetch.js",
     "backfill-entities": "node scripts/backfill-entities.js",
     "dedupe-report": "node scripts/dedupe.js report",
     "collapse-review": "node scripts/dedupe.js review",

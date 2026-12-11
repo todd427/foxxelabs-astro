@@ -21,7 +21,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadCorpusWindow } from './dedupe.js';
-import { MODEL, makeClient, callWithRetry, extractJson } from './anthropic-client.js';
+import { MODEL, makeClient, callWithRetry, extractJson } from './llm-client.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

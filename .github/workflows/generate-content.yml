@@ -46,9 +46,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Preflight — check LLM access
+        # A revoked provider key used to fail the same way every day for two
+        # weeks: twelve topic failures, each a bare "401 invalid x-api-key",
+        # with nothing in the log saying which key was wrong. This turns that
+        # into one clear sentence, a few seconds in, before anything runs.
+        env:
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+        run: node scripts/check-llm.js
+
       - name: Generate content
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
@@ -70,7 +79,7 @@ jobs:
         # are the point. A failure here goes red in the step and the job carries on.
         continue-on-error: true
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
           # Optional, and deliberately left unset: there is no HF_TOKEN secret on
           # this repo, so this resolves to empty and hf-models.js sends no
           # Authorization header. The Hub endpoint it reads is public — verified
