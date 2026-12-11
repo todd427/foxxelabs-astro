@@ -54,6 +54,17 @@ log "=== daily run starting (interval=$INTERVAL) ==="
 
 cd "$REPO_DIR" || { log "FATAL: repo dir $REPO_DIR not found"; exit 1; }
 
+# Pick up any code changes pushed since the last run. The job's own commits
+# are pushed, so origin/master and the local branch agree after a clean run —
+# this is here for the case where the pipeline itself was fixed.
+if git fetch origin --quiet 2>>"$LOG_FILE"; then
+  if git merge --ff-only origin/master >>"$LOG_FILE" 2>&1; then
+    log "up to date with origin/master"
+  else
+    log "WARN: could not fast-forward to origin/master; running the local copy."
+  fi
+fi
+
 # ── 1. Preflight ─────────────────────────────────────────────────────────────
 # The point of this step: a broken dependency must cost seconds and a clear
 # sentence, not a full run that produces nothing and looks like a quiet news
