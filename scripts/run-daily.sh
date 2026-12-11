@@ -124,10 +124,17 @@ git commit -m "chore: auto-generate content [$(date -u '+%Y-%m-%d')]" >> "$LOG_F
 log "committed"
 
 # ── 5. Push ──────────────────────────────────────────────────────────────────
+# A push can be rejected for a reason that is not our fault: someone (or a
+# manual run of the pipeline) pushed to master while this job was working.
+# Rebase onto what is there and try once more before giving up, because the
+# alternative is the day's articles sitting in a local commit that nobody
+# will ever publish.
 if git push >> "$LOG_FILE" 2>&1; then
   log "pushed"
+elif git pull --rebase origin master >> "$LOG_FILE" 2>&1 && git push >> "$LOG_FILE" 2>&1; then
+  log "pushed (after rebasing onto origin/master)"
 else
-  log "ERROR: push failed — content is committed locally, not published."
+  log "ERROR: push failed — content is committed locally, not published. See log."
   exit 1
 fi
 
