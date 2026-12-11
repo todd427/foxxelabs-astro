@@ -148,6 +148,23 @@ const MAX_FETCH_URLS = 2;          // use the top 1-2 articles, not everything
 const MAX_FETCH_CANDIDATES = 6;    // URLs worth trying before settling for 2
 const MIN_ARTICLE_CHARS = 400;     // below this it is a stub, not an article
 
+// Cap the claims one article pair may yield.
+//
+// The verifier has a BOUNDED search budget (a handful of web searches), and
+// it is the trust gate: every claim it cannot corroborate gets dropped. Feed
+// it 85 claims and 6 searches, and most are dropped for want of attention
+// rather than for want of corroboration — a three-minute call that decides
+// almost nothing. Twenty-four is the working size: enough for a
+// well-structured article, small enough that each claim gets searched for.
+const MAX_CLAIMS = 24;
+
+// If the flagship stalls on one topic it will stall on all twelve — the
+// timeout is a property of the endpoint, not of the topic. Remember that for
+// the rest of the run so a slow M4 costs its timeout ONCE, not once per
+// topic. The cheap model is a perfectly good extractor; the flagship is a
+// preference, not a requirement.
+let strongModelUsable = true;
+
 /** Render one source block for the extraction prompt. */
 function sourceBlock(src, index) {
   return `SOURCE ${index}
@@ -168,6 +185,7 @@ ${blocks}
 A claim is ONE self-contained assertion that a reader could fact-check against the source — a specific announcement, a data point, a stated prediction, a regulatory fact, or a piece of named analysis. Split compound sentences into separate claims. Do NOT include framing, transitions, or your own commentary.
 
 Rules:
+- Extract AT MOST ${MAX_CLAIMS} claims — the most significant and checkable ones. If the source contains more, keep the ones that carry a figure, a date, a named announcement or a stated consequence.
 - Every claim MUST carry the exact source_url of the source it came from.
 - Bind every figure to its stated scope; never merge facts from two different stories.
 - Use ONLY facts stated in the source material. Do not add background knowledge.
@@ -230,20 +248,23 @@ async function fetchAndExtractClaims(search, topic) {
   const extractPrompt = buildExtractPrompt(sources, grounding);
   console.log(`   extracting from ${sources.length} source(s), ${extractPrompt.length} chars…`);
 
+  const useStrong = strongModelUsable && EXTRACT_MODEL !== MODEL;
   let response;
   try {
     response = await callWithRetry(() => getClient().messages.create({
-      model: EXTRACT_MODEL,
-      max_tokens: STRONG_MAX_TOKENS,
+      model: useStrong ? EXTRACT_MODEL : MODEL,
+      max_tokens: useStrong ? STRONG_MAX_TOKENS : MAX_TOKENS,
       messages: [{ role: 'user', content: extractPrompt }],
     }));
-    assertComplete(response, `${EXTRACT_MODEL} extraction`);
+    assertComplete(response, `${useStrong ? EXTRACT_MODEL : MODEL} extraction`);
   } catch (error) {
     // The flagship is the accuracy gate, but it must not become a single
     // point of failure for the daily run: one stalled or unavailable M4 call
     // would otherwise take the whole topic — and its article — with it.
     // Fall back to the cheap model rather than publishing nothing.
-    console.warn(`   ⚠️  ${EXTRACT_MODEL} extraction failed (${error.message}) — retrying on ${MODEL}.`);
+    if (!useStrong) throw error;
+    console.warn(`   ⚠️  ${EXTRACT_MODEL} extraction failed (${error.message}) — retrying on ${MODEL} for the rest of this run.`);
+    strongModelUsable = false;
     response = await callWithRetry(() => getClient().messages.create({
       model: MODEL,
       max_tokens: MAX_TOKENS,
@@ -253,9 +274,15 @@ async function fetchAndExtractClaims(search, topic) {
   }
 
   const parsed = extractJson(response, 'claims');
-  const raw = Array.isArray(parsed?.claims) ? parsed.claims : [];
-  if (!raw.length) {
+  const all = Array.isArray(parsed?.claims) ? parsed.claims : [];
+  if (!all.length) {
     console.warn('   ⚠️  claim JSON did not parse; treating as zero claims.');
+  }
+  // Enforce the cap even if the model ignored the instruction: the verifier's
+  // search budget is the binding constraint, not the article's length.
+  const raw = all.slice(0, MAX_CLAIMS);
+  if (all.length > raw.length) {
+    console.log(`   ${all.length} claims extracted, keeping the first ${raw.length}.`);
   }
 
   // A claim's source must resolve to a URL we actually fetched or the search

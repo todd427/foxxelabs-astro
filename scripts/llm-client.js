@@ -45,28 +45,32 @@ export const MAX_TOKENS = Number(process.env.MINIMAX_MAX_TOKENS || 16000);
 // the model emitting until the cap, and a long generation is a long
 // generation. Measured on a realistic article, extraction used ~3K output
 // tokens for ~25 claims, so 12K is generous while still bounded.
-export const STRONG_MAX_TOKENS = Number(process.env.MINIMAX_STRONG_MAX_TOKENS || 16000);
+export const STRONG_MAX_TOKENS = Number(process.env.MINIMAX_STRONG_MAX_TOKENS || 32000);
 
 // Floor applied to every call. The old per-call ceilings (500–4000) were
 // sized for Claude answering without visible reasoning; they are too small
 // once thinking tokens count against the same budget.
 export const MIN_MAX_TOKENS = Number(process.env.MINIMAX_MIN_MAX_TOKENS || 8000);
 
-// Thinking depth. 'low' keeps the cheap model fast and cheap; the strong
-// model gets more room to think because extraction is the trust gate — but
-// not 'max'. At 'max' a single extraction call ran past eight minutes on a
-// 24KB article, which is eight minutes per topic across a twelve-topic daily
-// run. 'high' holds the quality that matters for extraction at a fraction of
-// the wall-clock.
+// Thinking depth.
+//
+// 'low' for BOTH models, and that is deliberate. MiniMax's thinking tokens
+// are billed against max_tokens and their size is unpredictable: on a
+// 17K-character prompt, M4 at 'medium' spent its whole budget deliberating
+// and came back cut off mid-answer, while the same model at 'low' finished
+// in seconds. For a structured extraction the deliberation buys almost
+// nothing — measured across efforts, claim yield moved 25 -> 27 -> 28 — so
+// the budget is better spent on room for the answer. The model tier still
+// does the quality work: M4 is the flagship, M3.1-Flash is not.
 export const EFFORT = process.env.MINIMAX_EFFORT || 'low';
-export const STRONG_EFFORT = process.env.MINIMAX_STRONG_EFFORT || 'medium';
+export const STRONG_EFFORT = process.env.MINIMAX_STRONG_EFFORT || 'low';
 
 // A single request may not run forever. The SDK default is ten minutes,
 // which on a twelve-topic schedule means one stuck call can hold the whole
 // job. Four minutes is well above a healthy extraction and well below the
 // point where a hung call starts eating the run.
 export const REQUEST_TIMEOUT_MS = Number(process.env.MINIMAX_TIMEOUT_MS || 150000);
-export const STRONG_TIMEOUT_MS = Number(process.env.MINIMAX_STRONG_TIMEOUT_MS || 180000);
+export const STRONG_TIMEOUT_MS = Number(process.env.MINIMAX_STRONG_TIMEOUT_MS || 120000);
 
 // How much article body the fetcher keeps. A news article is typically
 // 3–8K characters; 12K keeps the whole thing with headroom and stops a
