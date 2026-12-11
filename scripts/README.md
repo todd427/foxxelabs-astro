@@ -79,8 +79,14 @@ The division of labour is the same as it was with the hosted provider's
 server-side search tool, but every piece now runs somewhere we control:
 
 1. **Plan** — the model proposes search queries for the topic.
-2. **Search** — SearXNG runs those queries and returns real results.
+2. **Search** — SearXNG runs those queries and returns real results. Index
+   pages (a listing of papers, a "latest news" roll) are filtered out: they
+   are not articles, and extracting from one yields a story about several
+   different things at once.
 3. **Fetch** — `scripts/webfetch.js` retrieves the article bodies locally.
+   Candidates are ordered by date evidence — dated-and-fresh first, then
+   undated, and dated-and-stale dropped — because the search engine's own
+   ranking puts evergreen reference pages above today's announcement.
 4. **Extract** — the model pulls at most 24 self-contained claims out of the
    article text, each carrying the exact URL it came from.
 5. **Verify** — the model proposes corroboration queries, SearXNG runs them,
@@ -88,10 +94,12 @@ server-side search tool, but every piece now runs somewhere we control:
    judges. Claims that are neither primary-sourced nor corroborated are
    dropped.
 6. **Write** — the post is rendered strictly from the surviving claims.
-7. **Gate** — the dedupe gate either folds the story into an existing
+7. **Freshness** — the cited source's own publication date decides whether
+   this is news. A story we cannot place in time is not published.
+8. **Gate** — the dedupe gate either folds the story into an existing
    article's `updates:` timeline or writes a new file.
 
-Two rules that are easy to forget:
+Four rules that are easy to forget:
 
 - **A truncated answer is an error, not an empty result.** A response cut off
   mid-answer parses as nothing, and "nothing" looks exactly like "no news
@@ -99,6 +107,27 @@ Two rules that are easy to forget:
 - **"official" means the source URL *is* the authoritative body.** A news
   outlet quoting a vendor is never official. The prompt says so explicitly
   because a small model over-applies the label otherwise.
+- **The prompt is counted before the answer is requested.** The output
+  budget is whatever the context window has left, not a fixed number — see
+  the note on token density below.
+- **Freshness is decided, not assumed.** The hosted search tool returned
+  recent things because that was its contract. SearXNG returns what matches
+  the query, and "the AI Act high-level summary" is a perfect answer to
+  "EU AI Act enforcement" and not a news story at all.
+
+### Why the token budget is not a fixed number
+
+Article text is not uniform. English prose runs about 4.5 characters per
+token, but a page of code or a table of benchmark figures runs nearer two,
+so a 16K-character prompt can be 8K tokens. Asking for 8K output tokens on
+top of that does not fit in a 16K window, and the server refuses the whole
+request.
+
+So `scripts/llm-client.js` counts the prompt against the model's context
+window — using the server's own `/tokenize` endpoint — and gives the
+answer whatever room is left. If the count is unavailable it falls back to
+a deliberately pessimistic character estimate, and says so in the log rather
+than failing silently.
 
 ## Configuration
 
