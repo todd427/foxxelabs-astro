@@ -35,7 +35,13 @@ const NOISE_PATH = /\/(cart|checkout|account|login|signin|register|search|tag|ca
 // at once, with no publication date on any of them and no single source to
 // cite — arxiv.org/list/cs.AI/recent is the classic case. The per-article
 // pages (/abs/2512.01234, /2026/11/16/slug) are what we want.
-const LISTING_PATH = /\/(list|recent|latest|index|archive|browse|all|rss|feed|top)(\/|\?|$)/i;
+//
+// The segment must stand alone: the pattern only matches when the word is
+// its own path segment, so "/politics-latest-andy-burnham" and
+// "/openai.com/index/introducing-gpt-6-2-astra-sol/" both survive. That
+// second one matters — openai.com puts every post under /index/, so listing
+// "index" here would throw away the single best source the pipeline found.
+const LISTING_PATH = /\/(list|recent|latest|browse|archive|rss|feed)(\/|\?|$)/i;
 
 function isUseful(result) {
   const url = result?.url || '';
