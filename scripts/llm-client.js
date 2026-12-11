@@ -54,10 +54,11 @@ export const CONTEXT_LIMIT = Number(process.env.LLM_CONTEXT_LIMIT || 16384);
 const CONTEXT_MARGIN = 256;
 
 // Used only if the server cannot count the prompt for us. English prose runs
-// about 3.5 characters per token; 2.5 is the pessimistic end of the range
-// and the one that matters here, because the sources that blow the budget
-// are the dense ones — code, tables, text with heavy punctuation.
-const FALLBACK_CHARS_PER_TOKEN = 2.5;
+// about 4.5 characters per token, but the sources that blow the budget are
+// the dense ones — code, tables of figures, text with heavy punctuation —
+// and those run nearer two. Divide by two and the estimate is pessimistic
+// in the right direction.
+const FALLBACK_CHARS_PER_TOKEN = 2;
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -69,6 +70,11 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export function makeClient() {
   const base = BASE_URL;
+
+  // The tokenize endpoint lives at the server root, not under /v1 — asking
+  // for /v1/tokenize gets a 404, which the fallback below then quietly
+  // covers up.
+  const serverRoot = base.replace(/\/v1$/, '');
 
   /**
    * How many tokens this prompt will actually cost.
@@ -83,7 +89,7 @@ export function makeClient() {
    */
   async function promptTokens(messages) {
     try {
-      const res = await fetch(`${base}/tokenize`, {
+      const res = await fetch(`${serverRoot}/tokenize`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: MODEL, messages, add_generation_prompt: true }),
@@ -130,9 +136,16 @@ export function makeClient() {
       // left over. An explicit maxTokens that does not fit is clamped too:
       // a request that cannot be answered in full is worth less than one
       // that comes back with a truncation the caller can see.
-      const used = (await promptTokens(messages)) ?? estimateTokens(messages);
+      const counted = await promptTokens(messages);
+      const used = counted ?? estimateTokens(messages);
       const room = CONTEXT_LIMIT - used - CONTEXT_MARGIN;
       const budget = Math.max(256, Math.min(maxTokens, room));
+
+      if (counted === null) {
+        console.warn(`   ⚠️  could not count the prompt (${estimateTokens(messages)} tokens estimated) — clamped to ${budget}.`);
+      } else if (budget < maxTokens) {
+        console.log(`   ℹ️  output clamped ${maxTokens} → ${budget} (prompt ≈ ${used} tokens).`);
+      }
 
       const body = {
         model: MODEL,
