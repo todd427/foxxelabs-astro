@@ -44,3 +44,6 @@ data/reverify-report.json
 
 test-results/
 playwright-report/
+
+# Claude Code local settings (local permissions; may reference local credentials)
+.claude/
