@@ -207,7 +207,7 @@ OUTPUT JSON only, no prose:
 // Extraction is the accuracy-critical step — claim fidelity sets the ceiling for
 // everything downstream — so it gets the most generous token budget we have.
 const MAX_FETCH_URLS = 2;          // use the top 1-2 articles, not everything
-const MAX_FETCH_CANDIDATES = 6;    // URLs worth trying before settling for 2
+const MAX_FETCH_CANDIDATES = 12;   // URLs worth trying before settling for 2
 const MIN_ARTICLE_CHARS = 400;     // below this it is a stub, not an article
 
 // Total source text handed to the extractor, across all sources.
@@ -310,15 +310,52 @@ async function fetchAndExtractClaims(searchResult, topic) {
   console.log(`   ${okFetched.length}/${fetched.length} URL(s) retrieved in ${stageTime()}` +
     (errCodes.length ? ` (errors: ${[...new Set(errCodes)].join(', ')})` : '') + '.');
 
-  // Longest body wins: substance is exactly what claim extraction needs, and a
-  // publisher homepage loses to the article behind it on length alone.
-  const usable = okFetched
-    .sort((a, b) => b.text.length - a.text.length)
-    .slice(0, MAX_FETCH_URLS);
+  // Which sources to extract from — decided by date evidence first, length
+  // second.
+  //
+  // Length was the old rule, and it was wrong about the thing that matters.
+  // The longest body is often the publisher's front page or a roundup
+  // ("eight things OpenAI did this month"), which is a long body and a
+  // terrible source: it mixes several stories together, it usually carries
+  // no publication date, and it cannot be cited as one article. The article
+  // you want is the one published this morning, and it is often shorter.
+  //
+  // So: fetch a wider pool, then rank it by what each page says about when
+  // it was published — the article's own metadata, or a date in its URL.
+  // Fresh first, then undated (judged on their claims later), and dated-but-
+  // stale dropped outright.
+  const scored = okFetched.map((f) => {
+    const resolved = resolveSourceDate({ publishedAt: f.publishedAt, url: f.url });
+    return { f, date: resolved.date };
+  });
 
-  // Fall back to the search snippets when no body could be retrieved. Those
-  // claims are still grounded in a real returned URL, but claims.js holds them
-  // to single-source because we never saw the body.
+  const fresh = scored.filter((x) => x.date && isFresh(x.date, FRESH_DAYS_LIMIT));
+  const undated = scored.filter((x) => !x.date);
+  const staleCount = scored.length - fresh.length - undated.length;
+
+  const usable = [
+    ...fresh.sort((a, b) => b.date.localeCompare(a.date)),
+    ...undated.sort((a, b) => b.f.text.length - a.f.text.length),
+  ].slice(0, MAX_FETCH_URLS).map((x) => x.f);
+
+  if (fresh.length || staleCount) {
+    console.log(`   ${fresh.length} fresh-dated, ${undated.length} undated, ${staleCount} stale source(s).`);
+  }
+
+  // Fall back to the search snippets when no body could be retrieved at all
+  // — a paywall, a 403, a block. Those claims are still grounded in a real
+  // returned URL, but claims.js holds them to single-source because we never
+  // saw the body.
+  //
+  // That fallback is for pages we could not READ. It is not for pages we
+  // read and found old: if every source we retrieved carries a date outside
+  // the window, there is no news here, and falling back to the snippets
+  // would only produce a weaker version of the same stale story.
+  if (!usable.length && okFetched.length) {
+    console.log(`   every retrieved source is outside the ${FRESH_DAYS_LIMIT}-day window — nothing to publish.`);
+    return { claims: [], grounding: 'stale', sourceDates: new Map() };
+  }
+
   const grounding = usable.length ? 'fetched' : 'snippet';
   const sources = usable.length
     ? usable.map((f) => ({ url: f.url, title: f.title, body: f.text, snippet: false }))
