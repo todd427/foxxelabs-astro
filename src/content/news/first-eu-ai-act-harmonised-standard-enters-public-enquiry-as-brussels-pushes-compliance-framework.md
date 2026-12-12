@@ -9,8 +9,11 @@ sourceUrl: "https://digital-strategy.ec.europa.eu/en/policies/ai-act-standardisa
 significance: "high"
 entities: ["European Commission", "CEN", "CENELEC", "JTC 21", "prEN 18286", "AI Act", "ISO/IEC SC 42"]
 irishEuAngle: true
-updates: []
+updates:
+  - { date: 2026-12-12, note: "prEN 18286: Artificial Intelligence - Quality Management System for EU AI Act Regulatory Purposes was published in the EU Official Journal as the Commission Implementing Decision (EU) 2026/2274", sourceUrl: "https://digital-strategy.ec.europa.eu/en/policies/ai-act-standardisation" }
+  - { date: 2026-12-12, note: "prEN 18286: Artificial Intelligence - Quality Management System for EU AI Act Regulatory Purposes is specifically designed to help providers of high-risk AI systems comply with the AI Act's Article 17", sourceUrl: "https://digital-strategy.ec.europa.eu/en/policies/ai-act-standardisation" }
 draft: false
+updatedDate: 2026-12-12
 ---
 
 ## First Harmonised AI Standard Advances Through EU Process
