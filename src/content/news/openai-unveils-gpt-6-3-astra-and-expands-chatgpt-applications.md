@@ -9,8 +9,10 @@ sourceUrl: "https://openai.com/news/product/"
 significance: "high"
 entities: ["OpenAI", "GPT-6.3 Astra", "ChatGPT", "Sales", "Healthcare", "Businesses", "AWS Marketplace"]
 irishEuAngle: false
-updates: []
+updates:
+  - { date: 2026-12-13, note: "OpenAI introduced GPT-6.3 Astra on December 11, 2026.", sourceUrl: "https://openai.com/news/" }
 draft: false
+updatedDate: 2026-12-13
 ---
 
 ## GPT-6.3 Astra Launch

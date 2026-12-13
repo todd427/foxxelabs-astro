@@ -9,8 +9,12 @@ sourceUrl: "https://onlineboss.substack.com/p/the-eu-ai-act"
 significance: "high"
 entities: ["EU AI Act", "European Union"]
 irishEuAngle: true
-updates: []
+updates:
+  - { date: 2026-12-13, note: "The EU AI Act general application begins; Article 50 transparency duties now apply", sourceUrl: "https://aipolicytracker.org/updates/eu" }
+  - { date: 2026-12-13, note: "EU AI Act general-purpose AI, governance and penalty provisions start to apply", sourceUrl: "https://aipolicytracker.org/updates/eu" }
+  - { date: 2026-12-13, note: "EU AI Act prohibited practices and AI-literacy duties start to apply", sourceUrl: "https://aipolicytracker.org/updates/eu" }
 draft: false
+updatedDate: 2026-12-13
 ---
 
 ## The EU AI Act Is Now in Force

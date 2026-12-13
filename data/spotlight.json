@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-12T07:22:30.363Z",
+  "updatedAt": "2026-12-13T07:22:00.372Z",
   "pick": {
-    "id": "Amazon-FMR/Ergo",
-    "url": "https://hf.co/Amazon-FMR/Ergo",
-    "author": "Amazon-FMR",
-    "name": "Ergo",
-    "likes": 3066,
-    "downloads": 43114,
-    "createdAt": "2026-11-23T19:59:25.000Z",
-    "ageDays": 18,
-    "blurb": "Ergo is a Mixture-of-Experts model with a focus on coding and conversational tasks. It supports quantized versions and includes eval results for transparency.",
-    "surfacedAt": "2026-12-12"
+    "id": "openbmb/MiniCPM5-15B-A2.5B",
+    "url": "https://hf.co/openbmb/MiniCPM5-15B-A2.5B",
+    "author": "openbmb",
+    "name": "MiniCPM5-15B-A2.5B",
+    "likes": 1291,
+    "downloads": 42273,
+    "createdAt": "2026-11-18T12:49:58.000Z",
+    "ageDays": 25,
+    "blurb": "MiniCPM5-15B-A2.5B is a Mixture-of-Experts model optimized for long-context and tool-calling tasks. It supports on-device deployment and edge AI applications.",
+    "surfacedAt": "2026-12-13"
   },
   "also": [
     {
@@ -18,50 +18,50 @@
       "url": "https://hf.co/Nanbeige/Nanbeige4.3-3B",
       "author": "Nanbeige",
       "name": "Nanbeige4.3-3B",
-      "likes": 1167,
-      "downloads": 5992,
+      "likes": 1209,
+      "downloads": 8899,
       "createdAt": "2026-12-08T01:40:01.000Z",
-      "ageDays": 4
+      "ageDays": 5
+    },
+    {
+      "id": "Amazon-FMR/Ergo",
+      "url": "https://hf.co/Amazon-FMR/Ergo",
+      "author": "Amazon-FMR",
+      "name": "Ergo",
+      "likes": 3089,
+      "downloads": 48112,
+      "createdAt": "2026-11-23T19:59:25.000Z",
+      "ageDays": 19
     },
     {
       "id": "black-forest-labs/flung-8b",
       "url": "https://hf.co/black-forest-labs/flung-8b",
       "author": "black-forest-labs",
       "name": "flung-8b",
-      "likes": 590,
-      "downloads": 4878,
+      "likes": 594,
+      "downloads": 5898,
       "createdAt": "2026-12-04T09:17:50.000Z",
-      "ageDays": 8
-    },
-    {
-      "id": "openbmb/MiniCPM5-15B-A2.5B",
-      "url": "https://hf.co/openbmb/MiniCPM5-15B-A2.5B",
-      "author": "openbmb",
-      "name": "MiniCPM5-15B-A2.5B",
-      "likes": 1278,
-      "downloads": 35308,
-      "createdAt": "2026-11-18T12:49:58.000Z",
-      "ageDays": 24
+      "ageDays": 9
     },
     {
       "id": "Zyphra/ZAYA1.5-8B-Diffusion",
       "url": "https://hf.co/Zyphra/ZAYA1.5-8B-Diffusion",
       "author": "Zyphra",
       "name": "ZAYA1.5-8B-Diffusion",
-      "likes": 108,
-      "downloads": 246,
+      "likes": 126,
+      "downloads": 937,
       "createdAt": "2026-12-09T13:01:37.000Z",
-      "ageDays": 3
+      "ageDays": 4
     },
     {
       "id": "abhisheke203/cadence-9b",
       "url": "https://hf.co/abhisheke203/cadence-9b",
       "author": "abhisheke203",
       "name": "cadence-9b",
-      "likes": 304,
-      "downloads": 1924,
+      "likes": 305,
+      "downloads": 2149,
       "createdAt": "2026-12-06T09:46:38.000Z",
-      "ageDays": 6
+      "ageDays": 7
     }
   ]
 }
