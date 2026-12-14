@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-13T07:22:00.372Z",
+  "updatedAt": "2026-12-14T07:24:06.452Z",
   "pick": {
-    "id": "openbmb/MiniCPM5-15B-A2.5B",
-    "url": "https://hf.co/openbmb/MiniCPM5-15B-A2.5B",
-    "author": "openbmb",
-    "name": "MiniCPM5-15B-A2.5B",
-    "likes": 1291,
-    "downloads": 42273,
-    "createdAt": "2026-11-18T12:49:58.000Z",
-    "ageDays": 25,
-    "blurb": "MiniCPM5-15B-A2.5B is a Mixture-of-Experts model optimized for long-context and tool-calling tasks. It supports on-device deployment and edge AI applications.",
-    "surfacedAt": "2026-12-13"
+    "id": "Zyphra/ZAYA1.5-8B-Diffusion",
+    "url": "https://hf.co/Zyphra/ZAYA1.5-8B-Diffusion",
+    "author": "Zyphra",
+    "name": "ZAYA1.5-8B-Diffusion",
+    "likes": 169,
+    "downloads": 1413,
+    "createdAt": "2026-12-09T13:01:37.000Z",
+    "ageDays": 5,
+    "blurb": "ZAYA1.5-8B-Diffusion combines text generation with diffusion techniques for creative tasks. It supports speculative decoding and tool-calling for dynamic applications.",
+    "surfacedAt": "2026-12-14"
   },
   "also": [
     {
@@ -18,50 +18,50 @@
       "url": "https://hf.co/Nanbeige/Nanbeige4.3-3B",
       "author": "Nanbeige",
       "name": "Nanbeige4.3-3B",
-      "likes": 1209,
-      "downloads": 8899,
+      "likes": 1449,
+      "downloads": 10420,
       "createdAt": "2026-12-08T01:40:01.000Z",
-      "ageDays": 5
+      "ageDays": 6
     },
     {
       "id": "Amazon-FMR/Ergo",
       "url": "https://hf.co/Amazon-FMR/Ergo",
       "author": "Amazon-FMR",
       "name": "Ergo",
-      "likes": 3089,
-      "downloads": 48112,
+      "likes": 3147,
+      "downloads": 51784,
       "createdAt": "2026-11-23T19:59:25.000Z",
-      "ageDays": 19
+      "ageDays": 20
     },
     {
       "id": "black-forest-labs/flung-8b",
       "url": "https://hf.co/black-forest-labs/flung-8b",
       "author": "black-forest-labs",
       "name": "flung-8b",
-      "likes": 594,
-      "downloads": 5898,
+      "likes": 623,
+      "downloads": 6390,
       "createdAt": "2026-12-04T09:17:50.000Z",
+      "ageDays": 10
+    },
+    {
+      "id": "nokeepai/Qwen4-35B-A3B-Unbound",
+      "url": "https://hf.co/nokeepai/Qwen4-35B-A3B-Unbound",
+      "author": "nokeepai",
+      "name": "Qwen4-35B-A3B-Unbound",
+      "likes": 203,
+      "downloads": 3104,
+      "createdAt": "2026-12-05T08:46:06.000Z",
       "ageDays": 9
     },
     {
-      "id": "Zyphra/ZAYA1.5-8B-Diffusion",
-      "url": "https://hf.co/Zyphra/ZAYA1.5-8B-Diffusion",
-      "author": "Zyphra",
-      "name": "ZAYA1.5-8B-Diffusion",
-      "likes": 126,
-      "downloads": 937,
-      "createdAt": "2026-12-09T13:01:37.000Z",
-      "ageDays": 4
-    },
-    {
-      "id": "abhisheke203/cadence-9b",
-      "url": "https://hf.co/abhisheke203/cadence-9b",
-      "author": "abhisheke203",
-      "name": "cadence-9b",
-      "likes": 305,
-      "downloads": 2149,
-      "createdAt": "2026-12-06T09:46:38.000Z",
-      "ageDays": 7
+      "id": "BILGEM-AI/Bilge-9B-base",
+      "url": "https://hf.co/BILGEM-AI/Bilge-9B-base",
+      "author": "BILGEM-AI",
+      "name": "Bilge-9B-base",
+      "likes": 414,
+      "downloads": 3366,
+      "createdAt": "2026-07-17T13:46:01.000Z",
+      "ageDays": 150
     }
   ]
 }
