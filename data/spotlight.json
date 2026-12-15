@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-14T07:24:06.452Z",
+  "updatedAt": "2026-12-15T07:22:15.136Z",
   "pick": {
-    "id": "Zyphra/ZAYA1.5-8B-Diffusion",
-    "url": "https://hf.co/Zyphra/ZAYA1.5-8B-Diffusion",
-    "author": "Zyphra",
-    "name": "ZAYA1.5-8B-Diffusion",
-    "likes": 169,
-    "downloads": 1413,
-    "createdAt": "2026-12-09T13:01:37.000Z",
-    "ageDays": 5,
-    "blurb": "ZAYA1.5-8B-Diffusion combines text generation with diffusion techniques for creative tasks. It supports speculative decoding and tool-calling for dynamic applications.",
-    "surfacedAt": "2026-12-14"
+    "id": "nokeepai/Qwen4-35B-A3B-Unbound",
+    "url": "https://hf.co/nokeepai/Qwen4-35B-A3B-Unbound",
+    "author": "nokeepai",
+    "name": "Qwen4-35B-A3B-Unbound",
+    "likes": 257,
+    "downloads": 4081,
+    "createdAt": "2026-12-05T08:46:06.000Z",
+    "ageDays": 10,
+    "blurb": "Qwen4-35B-A3B-Unbound is a large model with unbound parameters and specialized training for creative tasks. It supports tool-calling and roleplay, making it versatile for dynamic applications.",
+    "surfacedAt": "2026-12-15"
   },
   "also": [
     {
@@ -18,50 +18,50 @@
       "url": "https://hf.co/Nanbeige/Nanbeige4.3-3B",
       "author": "Nanbeige",
       "name": "Nanbeige4.3-3B",
-      "likes": 1449,
-      "downloads": 10420,
+      "likes": 1523,
+      "downloads": 12974,
       "createdAt": "2026-12-08T01:40:01.000Z",
-      "ageDays": 6
+      "ageDays": 7
     },
     {
       "id": "Amazon-FMR/Ergo",
       "url": "https://hf.co/Amazon-FMR/Ergo",
       "author": "Amazon-FMR",
       "name": "Ergo",
-      "likes": 3147,
-      "downloads": 51784,
+      "likes": 3175,
+      "downloads": 54345,
       "createdAt": "2026-11-23T19:59:25.000Z",
-      "ageDays": 20
+      "ageDays": 21
     },
     {
-      "id": "black-forest-labs/flung-8b",
-      "url": "https://hf.co/black-forest-labs/flung-8b",
-      "author": "black-forest-labs",
-      "name": "flung-8b",
-      "likes": 623,
-      "downloads": 6390,
-      "createdAt": "2026-12-04T09:17:50.000Z",
-      "ageDays": 10
-    },
-    {
-      "id": "nokeepai/Qwen4-35B-A3B-Unbound",
-      "url": "https://hf.co/nokeepai/Qwen4-35B-A3B-Unbound",
-      "author": "nokeepai",
-      "name": "Qwen4-35B-A3B-Unbound",
-      "likes": 203,
-      "downloads": 3104,
-      "createdAt": "2026-12-05T08:46:06.000Z",
-      "ageDays": 9
+      "id": "Zyphra/ZAYA1.5-8B-Diffusion",
+      "url": "https://hf.co/Zyphra/ZAYA1.5-8B-Diffusion",
+      "author": "Zyphra",
+      "name": "ZAYA1.5-8B-Diffusion",
+      "likes": 209,
+      "downloads": 1973,
+      "createdAt": "2026-12-09T13:01:37.000Z",
+      "ageDays": 6
     },
     {
       "id": "BILGEM-AI/Bilge-9B-base",
       "url": "https://hf.co/BILGEM-AI/Bilge-9B-base",
       "author": "BILGEM-AI",
       "name": "Bilge-9B-base",
-      "likes": 414,
-      "downloads": 3366,
+      "likes": 485,
+      "downloads": 4685,
       "createdAt": "2026-07-17T13:46:01.000Z",
-      "ageDays": 150
+      "ageDays": 151
+    },
+    {
+      "id": "black-forest-labs/flung-8b",
+      "url": "https://hf.co/black-forest-labs/flung-8b",
+      "author": "black-forest-labs",
+      "name": "flung-8b",
+      "likes": 643,
+      "downloads": 6858,
+      "createdAt": "2026-12-04T09:17:50.000Z",
+      "ageDays": 11
     }
   ]
 }
