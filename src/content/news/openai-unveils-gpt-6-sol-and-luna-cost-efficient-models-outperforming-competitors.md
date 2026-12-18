@@ -9,8 +9,10 @@ sourceUrl: "https://openai.com/index/introducing-gpt-6-sol-and-luna/"
 significance: "high"
 entities: ["OpenAI", "GPT-6 Sol", "GPT-6 Luna", "Claude Opus 5", "Claude Fable 5"]
 irishEuAngle: false
-updates: []
+updates:
+  - { date: 2026-12-18, note: "OpenAI introduced GPT-6 Sol and Luna as part of the GPT-6 universe.", sourceUrl: "https://openai.com/index/introducing-gpt-6-sol-and-luna/" }
 draft: false
+updatedDate: 2026-12-18
 ---
 
 ## OpenAI Introduces GPT-6 Sol and Luna
