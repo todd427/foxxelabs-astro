@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Todd J. McCaffrey – CV</title>
-<meta name="description" content="Todd J. McCaffrey: independent AI systems architect and advisor. Fifty years in software; MSc Cyberpsychology; New York Times bestselling author.">
+<meta name="description" content="Todd J. McCaffrey: independent AI systems architect, researcher and advisor. Fifty years in software; MSc Cyberpsychology (2:1); New York Times bestselling author.">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#555;--accent:#1F4E79;--rule:#d6dde5;--card:#f5f8fb}
 @media (prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e8ecf0;--muted:#a3adb8;--accent:#7fb2e0;--rule:#2a333d;--card:#1b2129}}
@@ -15,8 +15,8 @@ main{max-width:780px;margin:0 auto;padding:28px 20px 56px}
 h1{margin:0;font-size:2rem;line-height:1.15;color:var(--accent)}
 .tag{margin:.2rem 0 0;font-size:1.05rem;color:var(--muted)}
 .contact{margin:.5rem 0 0;font-size:.92rem;color:var(--muted)}
-.contact a{color:var(--accent);text-decoration:none}
-.contact a:hover{text-decoration:underline}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
 header{border-bottom:2px solid var(--accent);padding-bottom:14px;margin-bottom:18px}
 h2{margin:28px 0 8px;font-size:.85rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 p{margin:.5rem 0}
@@ -39,31 +39,51 @@ li{margin:.25rem 0}
 <main>
 <header>
 <h1>Todd J. McCaffrey</h1>
-<p class="tag">Independent AI systems architect and advisor</p>
-<p class="contact">Letterkenny, Co. Donegal, Ireland &nbsp;·&nbsp; <a href="mailto:todd@toddwriter.com">todd@toddwriter.com</a> &nbsp;·&nbsp; <a href="https://foxxelabs.ie">foxxelabs.ie</a> &nbsp;·&nbsp; <a href="https://github.com/todd427">github.com/todd427</a></p>
+<p class="tag">Independent AI systems architect, researcher and advisor</p>
+<p class="contact">Letterkenny, Co. Donegal, Ireland &nbsp;·&nbsp; <a href="mailto:todd@toddwriter.com">todd@toddwriter.com</a> &nbsp;·&nbsp; <a href="https://foxxelabs.ie">foxxelabs.ie</a> &nbsp;·&nbsp; <a href="https://aihi.win">aihi.win</a> &nbsp;·&nbsp; <a href="https://github.com/todd427">github.com/todd427</a></p>
 </header>
 
-<p class="lead">Fifty years of shipping software, the last eighteen months building AI systems end to end. I help organisations work out what AI will actually do for them, what to run on their own hardware, and where it will let them down.</p>
+<p class="lead">Fifty years of shipping software, nearly two years building and measuring AI systems end to end. I help organisations work out what AI will actually do for them, what to run on their own hardware, and where it will let them down.</p>
 
 <h2>What I advise on</h2>
 <div class="card"><b>AI adoption for small and mid-sized organisations.</b> Where to start, what to build versus buy, what can run on-premises with EU-hosted or open models, and how to measure whether it is working.</div>
-<div class="card"><b>The human side of AI.</b> MSc Cyberpsychology (2026) and ongoing research on how people work with AI. Training staff to spot, and verify, the ways AI output goes wrong.</div>
+<div class="card"><b>The human side of AI.</b> MSc Cyberpsychology (ATU, 2026) and ongoing research on how people work with AI. Training staff to spot, and verify, the ways AI output goes wrong.</div>
 <div class="card"><b>Technical leadership and delivery.</b> Teams, schedules and technical due diligence, from a career of shipping to deadline.</div>
 
-<h2>Recent work</h2>
+<h2>Hackathons &amp; research highlights</h2>
 <ul>
+<li><b>12th CASSINI Hackathon (Ireland), Dublin (Nov 2026):</b> Participated in the EU Space Programme hackathon (<i>Space for Peace and Resilience in Europe</i>, hosted by National College of Ireland &amp; Irish Manufacturing Research). Co-built <b>CriticalLink</b> (<i>"Safe routes in emergencies"</i>), designing its deterministic, zero-LLM <b>Evidence Integrity Platform (EIP)</b> with SHA-256 provenance graphs and explicit refusal on stale or missing evidence, alongside Copernicus emergency flood mapping, Galileo OSNMA exploration, PostGIS spatial storage and a Leaflet web map deployed to Fly.io. Conceived <b>CarParks</b> during the event, a public-good parking intelligence service combining Copernicus Sentinel-1 SAR backscatter baselines with anonymous community reporting.</li>
+<li><b>Independent AI research portfolio (<a href="https://aihi.win">aihi.win</a>, Dec 2026):</b> Published a curated, commit-pinned body of small-model experiments run on local desktop hardware, reporting both validated gains and negative results:
+<ul>
+<li><b>Luascadh (episodic replay):</b> Demonstrated under BabyLM Strict-Small rules that interleaved episodic replay outperforms same-budget no-replay controls on staged non-stationary streams (+0.72, <i>p</i> = 0.019 across 8 seeds), replicated under reversed domain order, generative self-replay and a second architecture (GPT-BERT); full paper drafted.</li>
+<li><b>Fás &amp; Tuiscint (desktop pretraining &amp; model growth):</b> Grew a 1B language model from a 0.5B checkpoint via depth up-scaling, beating a compute-matched from-scratch 1B twin on HellaSwag (+9.3), ARC-easy (+8.1) and PIQA (+4.4), followed by width growth to 1.45B; built and deployed <b>Tuiscint</b> (<a href="https://tuiscint.uk">tuiscint.uk</a>), a from-scratch 496M grounded reader with per-answer joule metering.</li>
+<li><b>Éirim (hierarchical semantic transformers):</b> Completed 110 full-budget small-model runs evaluating explicit linguistic hierarchy under BabyLM constraints; drafted a doctoral research proposal and first manuscript.</li>
+<li><b>Aire &amp; Feasa (small, continual-learning AI):</b> Experimental adaptive semantic systems investigating concept-owned structured knowledge, deterministic provenance and evidence-guided revision on local CPU hardware (part of the proposed <b>Glicra</b> research programme).</li>
+</ul>
+</li>
+<li><b>GlassBox (<a href="https://glassformer.com">glassformer.com</a>, Nov 2026):</b> Interactive 1,352-parameter browser transformer simulator (v0.4.0) with live backpropagation, logit lens, ablation, activation patching and direct logit attribution.</li>
+<li><b>Meitheal &amp; Gníomh (autonomous robotics, Dec 2026):</b> Built a v0.2.0 safety-aware lunar-depot rover simulation stack (8 ROS 2 Jazzy / Gazebo Harmonic packages) featuring an independent deterministic action gate, EKF+SLAM localisation health monitoring, joint route/speed-band A* planning (0 safety errors across 130 test scenarios) and an interactive Explorer workbench.</li>
+<li><b>Cuimhin (open source, PyPI, Sep 2026):</b> Extracted and published the Apache-2.0 hybrid-retrieval shell from Mnemos to PyPI.</li>
+<li><b>Taca (<a href="https://taca.ucahub.ie">taca.ucahub.ie</a>, 2026):</b> Privacy-first cyberpsychology research demonstrator built on MSc dissertation findings on AI-mediated catharsis.</li>
+</ul>
+
+<h2>Selected systems &amp; infrastructure</h2>
+<ul>
+<li><b>ARPA MI:</b> Motivational Interviewing simulation and assessment platform with structural hidden-fact isolation and transcript-cited, abstaining feedback (FastAPI, trainer-authored YAML scenarios, small local/EU models).</li>
+<li><b>Anseo &amp; Stór:</b> Calm-design Django/PostgreSQL community platform (WCAG-AA, expanded to 58 languages with Azure Neural TTS and dialect-aware Irish, validated with ATU Letterkenny students) and white-label direct-to-audience storefront (<a href="https://stor.irish">stor.irish</a>).</li>
+<li><b>Sruth &amp; Saothar:</b> Irish CSO open-data economic circular-flow model with a 38-assertion provenance contract, and an automated CSO labour-market signal service with REST and MCP APIs.</li>
 <li><b>SME digital-readiness report engine</b> (working demonstrator): deterministic weighted scoring, an LLM explanation layer, a config-driven instrument, on-premises EU-model deployment.</li>
-<li><b>Mnemos:</b> retrieval-memory substrate (Qdrant, hybrid search, MCP servers), on Fly.io.</li>
-<li><b>Macalla:</b> QLoRA fine-tune of Qwen3-8B-Instruct on a personal voice corpus, with an evaluation harness for comparing models across the stack.</li>
-<li><b>Anseo:</b> Django/PostgreSQL community platform, WCAG-AA, 14 languages.</li>
-<li><b>Féith:</b> private WireGuard/Headscale mesh across five machines, home, cloud and laptop.</li>
-<li>A private research fleet of GPU machines for workload-migration and energy measurements.</li>
+<li><b>Mnemos, Macalla &amp; Rialú:</b> Retrieval-memory substrate (123,000+ documents, Qdrant, hybrid search, MCP servers on Fly.io); QLoRA fine-tune of Qwen3-8B-Instruct on a personal voice corpus with evaluation harness; Shamir-vault operational security and project registry (<a href="https://rialu.ie">rialu.ie</a>).</li>
+<li><b>Private GPU research fleet &amp; Féith mesh:</b> Five workstations and eight GPUs (RTX 5060 Ti, 5070 Ti, five 5080s, and 5090) joined over a private WireGuard/Headscale mesh, instrumented with <b>Giúl</b> for joule-level energy measurement across workloads.</li>
 </ul>
 
 <h2>Experience</h2>
 
-<div class="job"><span class="d">Mar 2025 – present</span><div class="t">AI Systems Architect</div><div class="w">Independent AI R&amp;D, Letterkenny, Ireland</div></div>
-<ul><li>Designed and built 40+ AI systems solo (2025–2026), including the work above. MCP servers, fine-tuning, retrieval, evaluation and private networking.</li></ul>
+<div class="job"><span class="d">Mar 2025 – present</span><div class="t">AI Systems Architect &amp; Independent Researcher</div><div class="w">FoxxeLabs / Independent AI R&amp;D, Letterkenny, Ireland</div></div>
+<ul>
+<li>Designed, built and operated 49 live AI systems, research platforms and tools across 100+ prototypes solo (2025–2026), spanning from-scratch pretraining, QLoRA fine-tuning, hybrid retrieval, MCP servers, autonomous robotics simulation, evaluation harnesses and private networking.</li>
+<li>Published 40 technical essays and experimental research logs at <a href="https://foxxelabs.ie">foxxelabs.ie</a> and curated, audited benchmark results at <a href="https://aihi.win">aihi.win</a>.</li>
+</ul>
 
 <div class="job"><span class="d">Jan 2002 – present</span><div class="t">Freelance Writer</div><div class="w">Self-employed</div></div>
 <ul><li>Science fiction and fantasy: New York Times bestselling author of over 70 books, and numerous shorter works.</li></ul>
@@ -119,8 +139,8 @@ li{margin:.25rem 0}
 <ul><li>Self-taught BASIC, FORTRAN IV and CDC Compass/Ascent assembly for the CDC 6500 series; modified the WORLD2 simulation in FORTRAN IV (over 30% of the code changed).</li></ul>
 
 <h2>Education</h2>
-<div class="job"><span class="d">2025 – 2026</span><div class="t">MSc Cyberpsychology</div><div class="w">ATU Letterkenny, Ireland</div></div>
-<ul><li>Dissertation: <i>Understanding Cyber-Aggression through AI Use, Trust, and Personality Factors</i> (viva 19 June 2026).</li></ul>
+<div class="job"><span class="d">2025 – 2026</span><div class="t">MSc Cyberpsychology — Second Class Honours, Grade I (2:1)</div><div class="w">Atlantic Technological University (ATU Letterkenny), Ireland · Awarded Oct 2026</div></div>
+<ul><li>Dissertation: <i>Understanding Cyber-Aggression through AI Use, Trust, and Personality Factors</i>; 89% in <i>Artificial Intelligence and Ethical Responsibility</i>.</li></ul>
 <div class="job"><span class="d">2016 – 2018</span><div class="t">Master of Fine Arts</div><div class="w">Claremont Graduate University, Claremont, CA</div></div>
 <div class="job"><span class="d">1985</span><div class="t">BSc (Hons) Mechanical Engineering</div><div class="w">Trinity College Dublin, Ireland</div></div>
 
@@ -129,8 +149,8 @@ li{margin:.25rem 0}
 
 <h2>Technical skills</h2>
 <dl class="skills">
-<dt>Languages</dt><dd>Python, Java, C#, C/C++, JavaScript, PHP, SQL, XML</dd>
-<dt>AI / systems</dt><dd>SFT and QLoRA fine-tuning, RAG (Qdrant), MCP servers, LLM orchestration, evaluation harnesses, Django/PostgreSQL, Docker, Fly.io, WireGuard/Headscale</dd>
+<dt>Languages</dt><dd>Python, Java, C#, C/C++, JavaScript/TypeScript, PHP, SQL, XML</dd>
+<dt>AI / systems</dt><dd>PyTorch, from-scratch pretraining &amp; model growth, SFT and QLoRA fine-tuning, RAG (Qdrant), MCP servers, LLM orchestration, evaluation harnesses, ROS 2 Jazzy / Gazebo Harmonic, FastAPI, Django, PostgreSQL/PostGIS, Copernicus/Leaflet geospatial, Docker, Fly.io, WireGuard/Headscale</dd>
 <dt>Operating systems</dt><dd>UNIX/Linux, Windows, Android</dd>
 <dt>Creative tools</dt><dd>Adobe Photoshop, Illustrator, InDesign, Canva, modo, Maya, Pro Tools, Solidworks (CSWA), Unity 3D</dd>
 </dl>
