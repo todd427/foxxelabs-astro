@@ -10,9 +10,10 @@ significance: "high"
 entities: ["OpenAI", "GPT-6.3 Astra", "ChatGPT", "Sales", "Healthcare", "Businesses", "AWS Marketplace"]
 irishEuAngle: false
 updates:
+  - { date: 2026-12-20, note: "OpenAI introduced ChatGPT for Sales on November 17, 2026.", sourceUrl: "https://openai.com/news/product-releases/" }
   - { date: 2026-12-13, note: "OpenAI introduced GPT-6.3 Astra on December 11, 2026.", sourceUrl: "https://openai.com/news/" }
 draft: false
-updatedDate: 2026-12-13
+updatedDate: 2026-12-20
 ---
 
 ## GPT-6.3 Astra Launch

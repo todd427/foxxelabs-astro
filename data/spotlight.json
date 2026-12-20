@@ -1,67 +1,67 @@
 {
-  "updatedAt": "2026-12-18T07:12:28.335Z",
+  "updatedAt": "2026-12-20T07:07:43.134Z",
   "pick": {
-    "id": "Amazon-FMR/Ergo",
-    "url": "https://hf.co/Amazon-FMR/Ergo",
-    "author": "Amazon-FMR",
-    "name": "Ergo",
-    "likes": 3355,
-    "downloads": 67266,
-    "createdAt": "2026-11-23T19:59:25.000Z",
-    "ageDays": 24,
-    "blurb": "Ergo is a text-generation model with Mixture-of-Experts and coding capabilities. It supports speculative decoding and is optimized for conversational tasks.",
-    "surfacedAt": "2026-12-18"
+    "id": "LoyalAI/Pack-of-Pups",
+    "url": "https://hf.co/LoyalAI/Pack-of-Pups",
+    "author": "LoyalAI",
+    "name": "Pack-of-Pups",
+    "likes": 116,
+    "downloads": 88,
+    "createdAt": "2026-12-17T08:43:18.000Z",
+    "ageDays": 3,
+    "blurb": "A Mixture-of-Experts model with ternary quantization for efficient conversational tasks.",
+    "surfacedAt": "2026-12-20"
   },
   "also": [
     {
-      "id": "Nanbeige/Nanbeige4.3-3B",
-      "url": "https://hf.co/Nanbeige/Nanbeige4.3-3B",
-      "author": "Nanbeige",
-      "name": "Nanbeige4.3-3B",
-      "likes": 1704,
-      "downloads": 18506,
-      "createdAt": "2026-12-08T01:40:01.000Z",
-      "ageDays": 10
+      "id": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+      "url": "https://hf.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+      "author": "nvidia",
+      "name": "Nemotron-Labs-Cascade-3-30B-A3B",
+      "likes": 289,
+      "downloads": 1392,
+      "createdAt": "2026-12-18T05:31:50.000Z",
+      "ageDays": 2
     },
     {
-      "id": "BILGEM-AI/Bilge-9B-base",
-      "url": "https://hf.co/BILGEM-AI/Bilge-9B-base",
-      "author": "BILGEM-AI",
-      "name": "Bilge-9B-base",
-      "likes": 665,
-      "downloads": 7510,
-      "createdAt": "2026-07-17T13:46:01.000Z",
-      "ageDays": 154
+      "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
+      "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
+      "author": "GeneralReasoning",
+      "name": "Relic-Y2K-20B-Chat",
+      "likes": 271,
+      "downloads": 1153,
+      "createdAt": "2026-12-17T10:34:34.000Z",
+      "ageDays": 3
+    },
+    {
+      "id": "HuggingFaceSwarms/SmolSwarm-9B",
+      "url": "https://hf.co/HuggingFaceSwarms/SmolSwarm-9B",
+      "author": "HuggingFaceSwarms",
+      "name": "SmolSwarm-9B",
+      "likes": 237,
+      "downloads": 687,
+      "createdAt": "2026-12-15T11:02:48.000Z",
+      "ageDays": 5
     },
     {
       "id": "perplexity-ai/hydra-1-flash",
       "url": "https://hf.co/perplexity-ai/hydra-1-flash",
       "author": "perplexity-ai",
       "name": "hydra-1-flash",
-      "likes": 86,
-      "downloads": 170,
+      "likes": 206,
+      "downloads": 862,
       "createdAt": "2026-12-15T21:06:56.000Z",
-      "ageDays": 2
-    },
-    {
-      "id": "Maincode/Matilda-Quokka-1-40B",
-      "url": "https://hf.co/Maincode/Matilda-Quokka-1-40B",
-      "author": "Maincode",
-      "name": "Matilda-Quokka-1-40B",
-      "likes": 222,
-      "downloads": 18,
-      "createdAt": "2026-12-14T03:04:20.000Z",
       "ageDays": 4
     },
     {
-      "id": "Zyphra/ZAYA1.5-8B-Diffusion",
-      "url": "https://hf.co/Zyphra/ZAYA1.5-8B-Diffusion",
-      "author": "Zyphra",
-      "name": "ZAYA1.5-8B-Diffusion",
-      "likes": 315,
-      "downloads": 3673,
-      "createdAt": "2026-12-09T13:01:37.000Z",
-      "ageDays": 9
+      "id": "Nanbeige/Nanbeige4.3-3B",
+      "url": "https://hf.co/Nanbeige/Nanbeige4.3-3B",
+      "author": "Nanbeige",
+      "name": "Nanbeige4.3-3B",
+      "likes": 1727,
+      "downloads": 21113,
+      "createdAt": "2026-12-08T01:40:01.000Z",
+      "ageDays": 12
     }
   ]
 }
