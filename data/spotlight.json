@@ -1,67 +1,67 @@
 {
-  "updatedAt": "2026-12-22T07:06:50.074Z",
+  "updatedAt": "2026-12-23T07:12:00.857Z",
   "pick": {
-    "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
-    "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
-    "author": "GeneralReasoning",
-    "name": "Relic-Y2K-20B-Chat",
-    "likes": 390,
-    "downloads": 2119,
-    "createdAt": "2026-12-17T10:34:34.000Z",
+    "id": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+    "url": "https://hf.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+    "author": "nvidia",
+    "name": "Nemotron-Labs-Cascade-3-30B-A3B",
+    "likes": 870,
+    "downloads": 11344,
+    "createdAt": "2026-12-18T05:31:50.000Z",
     "ageDays": 5,
-    "blurb": "A historical forecasting model trained on Y2K-era data for time-sensitive tasks.",
-    "surfacedAt": "2026-12-22"
+    "blurb": "A large-scale model with a mixture-of-experts architecture for complex reasoning and coding tasks.",
+    "surfacedAt": "2026-12-23"
   },
   "also": [
     {
-      "id": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
-      "url": "https://hf.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
-      "author": "nvidia",
-      "name": "Nemotron-Labs-Cascade-3-30B-A3B",
-      "likes": 764,
-      "downloads": 7907,
-      "createdAt": "2026-12-18T05:31:50.000Z",
-      "ageDays": 4
+      "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
+      "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
+      "author": "GeneralReasoning",
+      "name": "Relic-Y2K-20B-Chat",
+      "likes": 440,
+      "downloads": 2840,
+      "createdAt": "2026-12-17T10:34:34.000Z",
+      "ageDays": 6
     },
     {
       "id": "HuggingFaceSwarms/SmolSwarm-9B",
       "url": "https://hf.co/HuggingFaceSwarms/SmolSwarm-9B",
       "author": "HuggingFaceSwarms",
       "name": "SmolSwarm-9B",
-      "likes": 329,
-      "downloads": 1468,
+      "likes": 380,
+      "downloads": 1977,
       "createdAt": "2026-12-15T11:02:48.000Z",
-      "ageDays": 7
+      "ageDays": 8
     },
     {
       "id": "perplexity-ai/hydra-1-flash",
       "url": "https://hf.co/perplexity-ai/hydra-1-flash",
       "author": "perplexity-ai",
       "name": "hydra-1-flash",
-      "likes": 283,
-      "downloads": 1348,
+      "likes": 319,
+      "downloads": 1698,
       "createdAt": "2026-12-15T21:06:56.000Z",
-      "ageDays": 6
+      "ageDays": 7
     },
     {
       "id": "LoyalAI/Pack-of-Pups",
       "url": "https://hf.co/LoyalAI/Pack-of-Pups",
       "author": "LoyalAI",
       "name": "Pack-of-Pups",
-      "likes": 226,
-      "downloads": 1060,
+      "likes": 278,
+      "downloads": 2129,
       "createdAt": "2026-12-17T08:43:18.000Z",
-      "ageDays": 5
+      "ageDays": 6
     },
     {
       "id": "PrimeIntellect/INTELLECT-4",
       "url": "https://hf.co/PrimeIntellect/INTELLECT-4",
       "author": "PrimeIntellect",
       "name": "INTELLECT-4",
-      "likes": 170,
-      "downloads": 1099,
+      "likes": 212,
+      "downloads": 1636,
       "createdAt": "2026-12-18T04:49:23.000Z",
-      "ageDays": 4
+      "ageDays": 5
     }
   ]
 }
