@@ -1,67 +1,67 @@
 {
-  "updatedAt": "2026-12-23T07:12:00.857Z",
+  "updatedAt": "2026-12-24T07:09:30.390Z",
   "pick": {
-    "id": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
-    "url": "https://hf.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
-    "author": "nvidia",
-    "name": "Nemotron-Labs-Cascade-3-30B-A3B",
-    "likes": 870,
-    "downloads": 11344,
-    "createdAt": "2026-12-18T05:31:50.000Z",
-    "ageDays": 5,
-    "blurb": "A large-scale model with a mixture-of-experts architecture for complex reasoning and coding tasks.",
-    "surfacedAt": "2026-12-23"
+    "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
+    "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
+    "author": "GeneralReasoning",
+    "name": "Relic-Y2K-20B-Chat",
+    "likes": 494,
+    "downloads": 3354,
+    "createdAt": "2026-12-17T10:34:34.000Z",
+    "ageDays": 7,
+    "blurb": "A model trained on historical data to simulate conversations from the year 2000.",
+    "surfacedAt": "2026-12-24"
   },
   "also": [
     {
-      "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
-      "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
-      "author": "GeneralReasoning",
-      "name": "Relic-Y2K-20B-Chat",
-      "likes": 440,
-      "downloads": 2840,
-      "createdAt": "2026-12-17T10:34:34.000Z",
+      "id": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+      "url": "https://hf.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+      "author": "nvidia",
+      "name": "Nemotron-Labs-Cascade-3-30B-A3B",
+      "likes": 956,
+      "downloads": 14012,
+      "createdAt": "2026-12-18T05:31:50.000Z",
       "ageDays": 6
+    },
+    {
+      "id": "zai-org/GLM-5.4",
+      "url": "https://hf.co/zai-org/GLM-5.4",
+      "author": "zai-org",
+      "name": "GLM-5.4",
+      "likes": 650,
+      "downloads": 328,
+      "createdAt": "2026-12-01T12:44:53.000Z",
+      "ageDays": 23
     },
     {
       "id": "HuggingFaceSwarms/SmolSwarm-9B",
       "url": "https://hf.co/HuggingFaceSwarms/SmolSwarm-9B",
       "author": "HuggingFaceSwarms",
       "name": "SmolSwarm-9B",
-      "likes": 380,
-      "downloads": 1977,
+      "likes": 423,
+      "downloads": 2471,
       "createdAt": "2026-12-15T11:02:48.000Z",
-      "ageDays": 8
-    },
-    {
-      "id": "perplexity-ai/hydra-1-flash",
-      "url": "https://hf.co/perplexity-ai/hydra-1-flash",
-      "author": "perplexity-ai",
-      "name": "hydra-1-flash",
-      "likes": 319,
-      "downloads": 1698,
-      "createdAt": "2026-12-15T21:06:56.000Z",
-      "ageDays": 7
+      "ageDays": 9
     },
     {
       "id": "LoyalAI/Pack-of-Pups",
       "url": "https://hf.co/LoyalAI/Pack-of-Pups",
       "author": "LoyalAI",
       "name": "Pack-of-Pups",
-      "likes": 278,
-      "downloads": 2129,
+      "likes": 312,
+      "downloads": 2756,
       "createdAt": "2026-12-17T08:43:18.000Z",
-      "ageDays": 6
+      "ageDays": 7
     },
     {
       "id": "PrimeIntellect/INTELLECT-4",
       "url": "https://hf.co/PrimeIntellect/INTELLECT-4",
       "author": "PrimeIntellect",
       "name": "INTELLECT-4",
-      "likes": 212,
-      "downloads": 1636,
+      "likes": 240,
+      "downloads": 2282,
       "createdAt": "2026-12-18T04:49:23.000Z",
-      "ageDays": 5
+      "ageDays": 6
     }
   ]
 }
