@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-24T07:09:30.390Z",
+  "updatedAt": "2026-12-25T07:06:27.176Z",
   "pick": {
-    "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
-    "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
-    "author": "GeneralReasoning",
-    "name": "Relic-Y2K-20B-Chat",
-    "likes": 494,
-    "downloads": 3354,
-    "createdAt": "2026-12-17T10:34:34.000Z",
-    "ageDays": 7,
-    "blurb": "A model trained on historical data to simulate conversations from the year 2000.",
-    "surfacedAt": "2026-12-24"
+    "id": "FermionResearch/Neutrino-2",
+    "url": "https://hf.co/FermionResearch/Neutrino-2",
+    "author": "FermionResearch",
+    "name": "Neutrino-2",
+    "likes": 331,
+    "downloads": 802,
+    "createdAt": "2026-12-23T13:48:21.000Z",
+    "ageDays": 2,
+    "blurb": "A model optimized for Apple Silicon with local agent capabilities.",
+    "surfacedAt": "2026-12-25"
   },
   "also": [
     {
@@ -18,50 +18,50 @@
       "url": "https://hf.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
       "author": "nvidia",
       "name": "Nemotron-Labs-Cascade-3-30B-A3B",
-      "likes": 956,
-      "downloads": 14012,
+      "likes": 1043,
+      "downloads": 16410,
       "createdAt": "2026-12-18T05:31:50.000Z",
-      "ageDays": 6
+      "ageDays": 7
     },
     {
       "id": "zai-org/GLM-5.4",
       "url": "https://hf.co/zai-org/GLM-5.4",
       "author": "zai-org",
       "name": "GLM-5.4",
-      "likes": 650,
-      "downloads": 328,
+      "likes": 807,
+      "downloads": 4275,
       "createdAt": "2026-12-01T12:44:53.000Z",
-      "ageDays": 23
+      "ageDays": 24
+    },
+    {
+      "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
+      "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
+      "author": "GeneralReasoning",
+      "name": "Relic-Y2K-20B-Chat",
+      "likes": 527,
+      "downloads": 3951,
+      "createdAt": "2026-12-17T10:34:34.000Z",
+      "ageDays": 8
+    },
+    {
+      "id": "Sauers/daughter-eim1",
+      "url": "https://hf.co/Sauers/daughter-eim1",
+      "author": "Sauers",
+      "name": "daughter-eim1",
+      "likes": 173,
+      "downloads": 111,
+      "createdAt": "2026-12-24T03:00:39.000Z",
+      "ageDays": 1
     },
     {
       "id": "HuggingFaceSwarms/SmolSwarm-9B",
       "url": "https://hf.co/HuggingFaceSwarms/SmolSwarm-9B",
       "author": "HuggingFaceSwarms",
       "name": "SmolSwarm-9B",
-      "likes": 423,
-      "downloads": 2471,
+      "likes": 465,
+      "downloads": 2970,
       "createdAt": "2026-12-15T11:02:48.000Z",
-      "ageDays": 9
-    },
-    {
-      "id": "LoyalAI/Pack-of-Pups",
-      "url": "https://hf.co/LoyalAI/Pack-of-Pups",
-      "author": "LoyalAI",
-      "name": "Pack-of-Pups",
-      "likes": 312,
-      "downloads": 2756,
-      "createdAt": "2026-12-17T08:43:18.000Z",
-      "ageDays": 7
-    },
-    {
-      "id": "PrimeIntellect/INTELLECT-4",
-      "url": "https://hf.co/PrimeIntellect/INTELLECT-4",
-      "author": "PrimeIntellect",
-      "name": "INTELLECT-4",
-      "likes": 240,
-      "downloads": 2282,
-      "createdAt": "2026-12-18T04:49:23.000Z",
-      "ageDays": 6
+      "ageDays": 10
     }
   ]
 }
