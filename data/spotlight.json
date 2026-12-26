@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-25T07:06:27.176Z",
+  "updatedAt": "2026-12-26T07:07:14.177Z",
   "pick": {
-    "id": "FermionResearch/Neutrino-2",
-    "url": "https://hf.co/FermionResearch/Neutrino-2",
-    "author": "FermionResearch",
-    "name": "Neutrino-2",
-    "likes": 331,
-    "downloads": 802,
-    "createdAt": "2026-12-23T13:48:21.000Z",
-    "ageDays": 2,
-    "blurb": "A model optimized for Apple Silicon with local agent capabilities.",
-    "surfacedAt": "2026-12-25"
+    "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
+    "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
+    "author": "GeneralReasoning",
+    "name": "Relic-Y2K-20B-Chat",
+    "likes": 533,
+    "downloads": 4526,
+    "createdAt": "2026-12-17T10:34:34.000Z",
+    "ageDays": 9,
+    "blurb": "A model trained on historical data to simulate Y2K-era reasoning and forecasting.",
+    "surfacedAt": "2026-12-26"
   },
   "also": [
     {
@@ -18,50 +18,50 @@
       "url": "https://hf.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
       "author": "nvidia",
       "name": "Nemotron-Labs-Cascade-3-30B-A3B",
-      "likes": 1043,
-      "downloads": 16410,
+      "likes": 1101,
+      "downloads": 18818,
       "createdAt": "2026-12-18T05:31:50.000Z",
-      "ageDays": 7
+      "ageDays": 8
     },
     {
       "id": "zai-org/GLM-5.4",
       "url": "https://hf.co/zai-org/GLM-5.4",
       "author": "zai-org",
       "name": "GLM-5.4",
-      "likes": 807,
-      "downloads": 4275,
+      "likes": 875,
+      "downloads": 9103,
       "createdAt": "2026-12-01T12:44:53.000Z",
-      "ageDays": 24
+      "ageDays": 25
     },
     {
-      "id": "GeneralReasoning/Relic-Y2K-20B-Chat",
-      "url": "https://hf.co/GeneralReasoning/Relic-Y2K-20B-Chat",
-      "author": "GeneralReasoning",
-      "name": "Relic-Y2K-20B-Chat",
-      "likes": 527,
-      "downloads": 3951,
-      "createdAt": "2026-12-17T10:34:34.000Z",
-      "ageDays": 8
+      "id": "FermionResearch/Neutrino-2",
+      "url": "https://hf.co/FermionResearch/Neutrino-2",
+      "author": "FermionResearch",
+      "name": "Neutrino-2",
+      "likes": 451,
+      "downloads": 5666,
+      "createdAt": "2026-12-23T13:48:21.000Z",
+      "ageDays": 3
     },
     {
       "id": "Sauers/daughter-eim1",
       "url": "https://hf.co/Sauers/daughter-eim1",
       "author": "Sauers",
       "name": "daughter-eim1",
-      "likes": 173,
-      "downloads": 111,
+      "likes": 193,
+      "downloads": 1562,
       "createdAt": "2026-12-24T03:00:39.000Z",
-      "ageDays": 1
+      "ageDays": 2
     },
     {
-      "id": "HuggingFaceSwarms/SmolSwarm-9B",
-      "url": "https://hf.co/HuggingFaceSwarms/SmolSwarm-9B",
-      "author": "HuggingFaceSwarms",
-      "name": "SmolSwarm-9B",
-      "likes": 465,
-      "downloads": 2970,
-      "createdAt": "2026-12-15T11:02:48.000Z",
-      "ageDays": 10
+      "id": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+      "url": "https://hf.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+      "author": "nvidia",
+      "name": "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+      "likes": 229,
+      "downloads": 3866,
+      "createdAt": "2026-12-20T00:56:37.000Z",
+      "ageDays": 6
     }
   ]
 }
